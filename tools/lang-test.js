@@ -243,7 +243,7 @@ let fails = 0;
     await p.evaluate(() => window.scrollTo(0, 300));
     await p.click('#gear');
     const y0 = await p.evaluate(() => scrollY);
-    ok((await p.$eval('#sheet', (e) => e.textContent)).includes('Версия 7'), 'настройки открываются посреди серии, внутри номер версии');
+    ok((await p.$eval('#sheet', (e) => e.textContent)).includes('Версия ' + await p.$eval('meta[name="app-version"]', (e) => e.content)), 'настройки открываются посреди серии, внутри номер версии');
     await p.click('#sheet .lang[data-w="task"][data-l="en-US"]');
     await p.click('#sheet .lang[data-w="ui"][data-l="de"]');
     await p.click('#sheetClose');
