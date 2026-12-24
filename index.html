@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·d7fad6fd">
-<meta name="app-version" content="3">
+<meta name="app-build" content="2026-12-24·2d3ad406">
+<meta name="app-version" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -96,7 +96,7 @@ h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; 
 .sub { color: var(--muted); margin: 6px 0 0; }
 
 details.remind { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
-details.remind summary { cursor: pointer; font-weight: 700; }
+details.remind summary { cursor: pointer; font-weight: 700; padding: 10px 0; margin: -10px 0; } /* зона касания 48 px, вид прежний */
 details.remind dl { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
 details.remind dt { font-weight: 700; color: var(--accent); }
 details.remind dd { margin: 0; }
@@ -135,7 +135,7 @@ details.remind dd { margin: 0; }
 .field .msg { font-size: 15px; min-height: 22px; }
 .field.ok .msg { color: var(--ok); }
 .field.no .msg { color: var(--bad); }
-.nomode { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--muted); }
+.nomode { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--muted); min-height: 44px; margin: -9px 0; cursor: pointer; } /* касание по всей строке */
 .nomode input { width: 20px; height: 20px; accent-color: var(--accent); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -171,6 +171,30 @@ th { color: var(--muted); font-weight: 700; }
 .pill.good { background: var(--ok-bg); color: var(--ok); }
 .pill.retry { background: var(--hint-bg); color: var(--ink); }
 .pill.shown { background: var(--bad-bg); color: var(--bad); }
+/* Подсказка поля Mode: не влезла в поле — та же строка под полем (класс .wrap ставит скрипт) */
+.mhint { display: none; font-size: 15px; color: var(--muted); margin-top: -2px; }
+.field.wrap .mhint { display: block; }
+.field.wrap input::placeholder { color: transparent; }
+/* Во время серии на узком экране — компактная шапка; полный текст подписи — касанием */
+@media (max-width: 600px) {
+  main.run { gap: 10px; padding-top: 12px; }
+  main.run > header { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  main.run h1 { font-size: 24px; flex: none; }
+  main.run .sub { margin: 0; min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  main.run .sub.full { white-space: normal; }
+  main.run .progress { gap: 4px; }
+}
+/* Итоговая таблица на узком экране: одна сетка, столбцы по ширине подписей, результат — строкой под числами.
+   Заголовок «Результат» на узком экране скрыт только с глаз (для экранного диктора остаётся). */
+@media (max-width: 520px) {
+  .tablewrap table { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 4px; }
+  .tablewrap thead, .tablewrap tbody, .tablewrap tr { display: contents; }
+  .tablewrap th, .tablewrap td { border: 0; padding: 8px 0 0; }
+  .tablewrap th { padding: 0 0 4px; border-bottom: 1px solid var(--line); }
+  .tablewrap th:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; border: 0; }
+  .tablewrap td:last-child { grid-column: 2 / -1; padding: 6px 0 8px; border-bottom: 1px solid var(--line); }
+  .tablewrap td:first-child { grid-row: span 2; border-bottom: 1px solid var(--line); }
+}
 footer.ver { text-align: center; font-size: 15px; color: var(--muted); margin-top: 12px; }
 .big { font-family: var(--display); font-size: 64px; font-weight: 800; color: var(--accent); line-height: 1; }
 @media (prefers-reduced-motion: no-preference) { .card { animation: rise .25s ease-out; } @keyframes rise { from { opacity: .0; transform: translateY(6px); } to { opacity: 1; transform: none; } } }
@@ -547,10 +571,10 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { n: 5, lo: 3,  hi: 15, kind: 'uni',  half: false, tag: 'Разминка' },
       { n: 6, lo: 2,  hi: 15, kind: 'uni',  half: true,  tag: 'Чётное количество чисел' },
       { n: 5, lo: 3,  hi: 15, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
-      { n: 6, lo: 2,  hi: 10, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
+      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
       { n: 7, lo: 1,  hi: 15, kind: 'uni',  half: false, tag: 'Больше чисел' },
       { n: 6, lo: 3,  hi: 20, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 6, lo: 20, hi: 60, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
+      { n: 6, lo: 2,  hi: 9,  kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
       { n: 7, lo: 10, hi: 40, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'min' }
     ] },
     medium: { label: 'Средний', note: '5–9 чисел, чётное количество, особые случаи mode, сюжетные задачи', plan: [
@@ -560,8 +584,8 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { n: 6, lo: 2,  hi: 18, kind: 'uni',  half: true,  tag: 'Чётное количество чисел' },
       { n: 7, lo: 5,  hi: 30, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
       { n: 8, lo: 1,  hi: 15, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 6, lo: 3,  hi: 15, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
-      { n: 7, lo: 20, hi: 90, kind: 'none', half: false, tag: 'Сюжетная задача', ctx: 'rub' },
+      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
+      { n: 7, lo: 2,  hi: 9,  kind: 'none', half: false, tag: 'Сюжетная задача', ctx: 'rub' },
       { n: 8, lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'min' },
       { n: 9, lo: 55, hi: 98, kind: 'bi',   half: false, tag: 'Вызов', ctx: 'score' }
     ] },
@@ -569,13 +593,13 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { n: 8,  lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'Большой набор' },
       { n: 9,  lo: 1,  hi: 30, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
       { n: 8,  lo: 5,  hi: 40, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 9,  lo: 3,  hi: 25, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'rp' },
+      { n: 9,  lo: 4,  hi: 12, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'rp' },
       { n: 10, lo: 20, hi: 99, kind: 'uni',  half: true,  tag: 'Десять чисел' },
-      { n: 8,  lo: 20, hi: 99, kind: 'bi',   half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
+      { n: 8,  lo: 2,  hi: 9,  kind: 'bi',   half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
       { n: 10, lo: 10, hi: 80, kind: 'none', half: true,  tag: 'Нет mode, десять чисел' },
       { n: 9,  lo: 40, hi: 99, kind: 'bi',   half: false, tag: 'Сюжетная задача', ctx: 'score' },
       { n: 10, lo: 10, hi: 90, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'min' },
-      { n: 10, lo: 5,  hi: 40, kind: 'bi',   half: true,  tag: 'Вызов', ctx: 'rp' }
+      { n: 10, lo: 4,  hi: 12, kind: 'bi',   half: true,  tag: 'Вызов', ctx: 'rp' }
     ] }
   };
 
@@ -586,19 +610,22 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     return out;
   }
 
+  // Цена в задаче = основа × scale + add (основа — числа из плана выше). Решение Максима от 24.12.2026: цены правдоподобные,
+  // шаг круглый, ответы — как раньше, целые. Rp: 4–12 × 5 000 = 20 000–60 000; тетрадь: 2–9 × 10 = 20–90 ₽;
+  // обед: 100 + 2–9 × 20 = 140–280 ₽. ex — пример ввода, записан так же, как числа в задании.
   var CONTEXTS = {
     rp: [
-      { text: 'Ученики сравнили цену одной порции наси горенг в разных кафе на Бали.', unit: 'Rp', scale: 1000, money: true },
-      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 1000, money: true },
-      { text: 'Турист посмотрел цену одного кофе в разных кафе в Чангу.', unit: 'Rp', scale: 1000, money: true }
+      { text: 'Ученики сравнили цену одной порции наси горенг в разных кафе на Бали.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
+      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
+      { text: 'Турист посмотрел цену одного кофе в разных кафе в Чангу.', unit: 'Rp', scale: 5000, money: true, ex: 25000 }
     ],
     rub: [
-      { text: 'Лена сравнила цену тетради в разных магазинах.', unit: '₽', scale: 10, money: true },
-      { text: 'Школьники сравнили цену обеда в разных столовых.', unit: '₽', scale: 10, money: true }
+      { text: 'Лена сравнила цену тетради в разных магазинах.', unit: '₽', scale: 10, money: true, ex: 50 },
+      { text: 'Школьники сравнили цену обеда в разных столовых.', unit: '₽', scale: 20, add: 100, money: true, ex: 200 }
     ],
     min: [
       { text: 'Ученица записывала, сколько минут она делала домашнее задание каждый день.', unit: 'мин', scale: 1, money: false },
-      { text: 'Пловец записывал, сколько минут он тренировался каждый день.', unit: 'min', scale: 1, money: false }
+      { text: 'Пловец записывал, сколько минут он тренировался каждый день.', unit: 'мин', scale: 1, money: false }
     ],
     score: [
       { text: 'Класс написал тест по математике. Вот баллы (из 100).', unit: 'баллов', scale: 1, money: false }
@@ -649,7 +676,8 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     var base = genSet(p);
     var ctx = p.ctx ? pick(CONTEXTS[p.ctx]) : null;
     var scale = ctx ? ctx.scale : 1;
-    var data = base.map(function (v) { return v * scale; });
+    var add = ctx && ctx.add || 0;
+    var data = base.map(function (v) { return v * scale + add; });
     return { p: p, ctx: ctx, data: data, st: stats(data), tries: 0, err: { mean: 0, median: 0, mode: 0, range: 0 }, solved: false, firstTry: false, shown: false, checked: null };
   }
 
@@ -660,17 +688,63 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   var stage = document.getElementById('stage');
   var progress = document.getElementById('progress');
   var subEl = document.getElementById('sub');
+  var mainEl = document.querySelector('main');
+
+  // Во время серии шапка компактная (только на узком экране, стилями): подпись в одну строку, полный текст — касанием.
+  function setRun(on) {
+    mainEl.classList.toggle('run', on);
+    subEl.classList.remove('full');
+    if (on) { subEl.setAttribute('tabindex', '0'); subEl.setAttribute('aria-expanded', 'false'); }
+    else { subEl.removeAttribute('tabindex'); subEl.removeAttribute('aria-expanded'); }
+  }
+  function toggleSub() {
+    if (!mainEl.classList.contains('run')) return;
+    var on = subEl.classList.toggle('full');
+    subEl.setAttribute('aria-expanded', String(on));
+  }
+  subEl.addEventListener('click', toggleSub);
+  subEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSub(); } });
+
+  // Прокрутка к решению и подсказке — только если их не видно и ученик сам сейчас не листает.
+  var userScrollAt = 0;
+  ['wheel', 'touchmove'].forEach(function (ev) { window.addEventListener(ev, function () { userScrollAt = Date.now(); }, { passive: true }); });
+  window.addEventListener('keydown', function (e) {
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !(e.target.matches && e.target.matches('input, textarea, select, button, summary, [tabindex]'))) userScrollAt = Date.now();
+  });
+  function reveal(el, toTop) {
+    if (!el || Date.now() - userScrollAt < 800) return;
+    var r = el.getBoundingClientRect(), vh = window.innerHeight, dy = 0;
+    if (toTop) { if (r.top < 0 || r.top > vh * 0.5) dy = r.top - 72; }        // решение: начало ближе к верху, кнопки ещё видны
+    else if (r.bottom > vh - 12) dy = Math.min(r.bottom - vh + 16, r.top - 16); // подсказка: чтобы влезла целиком
+    else if (r.top < 0) dy = r.top - 16;
+    if (Math.abs(dy) < 4) return;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  // Подсказка «если два, запишите оба: 3, 7» не влезает в поле — показываем ту же строку под полем.
+  function fitModeHint() {
+    var i = document.getElementById('in-mode'), f = document.getElementById('f-mode');
+    if (!i || !f) return;
+    var cs = getComputedStyle(i), c = document.createElement('canvas').getContext('2d');
+    c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var room = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    f.classList.toggle('wrap', c.measureText(i.placeholder).width > room);
+  }
+  window.addEventListener('resize', fitModeHint);
 
   function newSet() {
     TOTAL = settings.count;
     tasks = makePlan().map(buildTask);
     cur = 0; finished = false; starting = false;
+    setRun(true);
     subEl.textContent = 'Заданий: ' + TOTAL + ' · Уровень: ' + LEVELS[settings.level].label + '. Каждое немного сложнее предыдущего.';
     render();
   }
 
   function showStart() {
     starting = true;
+    setRun(false);
     subEl.textContent = 'Выберите уровень и количество заданий.';
     progress.innerHTML = '';
     var h = '<section class="card" id="start">';
@@ -706,7 +780,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
 
   function unitLabel(t) {
     if (!t.ctx) return '';
-    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: 15000' : 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
+    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: ' + fmt(t.ctx.ex) : 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
   }
 
   function render() {
@@ -725,7 +799,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     if (t.ctx) h += '<h2>Найдите mean, median, mode и range</h2><p class="unit">' + unitLabel(t) + '</p>';
     h += '<div class="fields">';
     h += field('mean', 'Mean') + field('median', 'Median');
-    h += '<div class="field" id="f-mode"><label for="in-mode">Mode</label><input type="text" id="in-mode" inputmode="decimal" autocomplete="off" placeholder="если два, запишите оба: 3, 7"><label class="nomode"><input type="checkbox" id="in-nomode"> Mode нет</label><div class="msg"></div></div>';
+    h += '<div class="field" id="f-mode"><label for="in-mode">Mode</label><input type="text" id="in-mode" inputmode="decimal" autocomplete="off" placeholder="если два, запишите оба: 3, 7"><div class="mhint" aria-hidden="true">если два, запишите оба: 3, 7</div><label class="nomode"><input type="checkbox" id="in-nomode"> Mode нет</label><div class="msg"></div></div>';
     h += field('range', 'Range');
     h += '</div>';
     h += '<div id="feedback"></div>';
@@ -744,7 +818,10 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     stage.querySelectorAll('input[type="text"]').forEach(function (i) {
       i.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
     });
-    var first = document.getElementById('in-mean'); if (first) first.focus({ preventScroll: true });
+    fitModeHint();
+    // на телефоне и планшете без автофокуса: иначе сразу выскакивает клавиатура и закрывает числа
+    var first = document.getElementById('in-mean');
+    if (first && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) first.focus({ preventScroll: true });
     if (t.solved || t.shown) { restore(t); }
   }
 
@@ -757,10 +834,45 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     if (s === '') return NaN;
     return Number(s);
   }
-  function parseModes(s) {
-    return s.split(/[\s,;]+/).filter(Boolean).map(Number);
+  // Разбор ответа Mode. Числа разделяют запятая, точка с запятой или пробел. Но пробел (и неразрывный) бывает и внутри
+  // числа: «2 000» — так числа показаны в задании. Пробел считается частью числа, если после него ровно три цифры.
+  // Запись двусмысленная («100 200» — это 100200 или 100 и 200?) — выбираем прочтение, все числа которого есть
+  // в самом задании; подходят оба — то, где чисел меньше (как показано в задании); не подходит ни одно — тоже его.
+  function parseModes(s, data) {
+    var have = data || [];
+    var out = [];
+    String(s).replace(/[\u00a0\u202f\u2007\u2009]/g, ' ').split(/[,;]+/).forEach(function (part) {
+      var tk = part.trim().split(/\s+/).filter(Boolean);
+      if (!tk.length) return;
+      var best = null;
+      (function walk(i, acc) {
+        if (i === tk.length) {
+          var miss = acc.filter(function (v) { return have.indexOf(v) === -1; }).length;
+          if (!best || miss < best.miss || (miss === best.miss && acc.length < best.vals.length)) best = { miss: miss, vals: acc.slice() };
+          return;
+        }
+        var j = i, txt = tk[i];
+        acc.push(Number(txt)); walk(i + 1, acc); acc.pop();
+        if (!/^\d{1,3}$/.test(txt)) return;
+        while (j + 1 < tk.length && /^\d{3}$/.test(tk[j + 1])) { j++; txt += tk[j]; acc.push(Number(txt)); walk(j + 1, acc); acc.pop(); }
+      })(0, []);
+      out = out.concat(best.vals);
+    });
+    return out;
   }
-  function close(a, b) { return Math.abs(a - b) < 0.011; }
+
+  // Решение Максима от 24.12.2026: ответ точный (дробь конечная: в знаменателе только 2 и 5) — принимаем только точный:
+  // 12,5 и «12,50», но не 12,49. Дробь бесконечная — принимаем округлённый до сотых (задание другой точности не просит).
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a || 1; }
+  function ansOk(got, num, den) {
+    if (isNaN(got)) return false;
+    var d = den / gcd(num, den);
+    while (d % 2 === 0) d /= 2;
+    while (d % 5 === 0) d /= 5;
+    var want = num / den;
+    if (d !== 1) want = Math.round(want * 100) / 100;
+    return Math.abs(got - want) < 1e-9 * Math.max(1, Math.abs(want));
+  }
 
   function setField(id, ok, msg) {
     var f = document.getElementById('f-' + id);
@@ -778,11 +890,11 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     var noMode = document.getElementById('in-nomode').checked;
     var modeTxt = document.getElementById('in-mode').value;
 
-    var okMean = close(m, st.mean), okMed = close(d, st.median), okRange = close(r, st.range);
+    var okMean = ansOk(m, st.sum, st.n), okMed = ansOk(d, st.median * 2, 2), okRange = ansOk(r, st.range, 1);
     var okMode;
     if (st.modes.length === 0) okMode = noMode;
     else {
-      var got = parseModes(modeTxt);
+      var got = parseModes(modeTxt, t.data);
       okMode = !noMode && got.length === st.modes.length && got.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === st.modes[i]; });
     }
     if (isNaN(m) && isNaN(d) && isNaN(r) && !modeTxt && !noMode) {
@@ -811,6 +923,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       if (!okMean) hints.push('Mean: проверьте сумму, затем поделите её на количество чисел.');
       if (!okRange) hints.push('Range: наибольшее минус наименьшее.');
       fb.innerHTML = '<div class="banner no">Над частью ответов стоит подумать ещё.</div><div class="solution"><p>' + esc(hints[0]) + '</p></div>';
+      reveal(fb, false);
     }
   }
 
@@ -839,6 +952,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     document.getElementById('sol').innerHTML = solutionHtml(t);
     document.getElementById('next').disabled = false;
     renderProgress();
+    reveal(document.querySelector('#sol .solution'), true);
   }
 
   function restore(t) {
@@ -866,7 +980,11 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       h += '<span>' + m[1] + '</span><span class="bar"><i style="width:' + Math.round(tot[m[0]] / max * 100) + '%"></i></span><b>' + tot[m[0]] + '</b>';
     });
     h += '</div>';
-    h += '<p class="unit">' + 'Проверок всего: ' + attempts + ', неверных ответов: ' + allErr + '.' + (worst.length ? ' Больше всего ошибок: ' + worst.join(', ') + '.' : ' Ошибок не было.') + '</p>';
+    // Решение Максима от 24.12.2026: показанные решения учитываются; «Ошибок не было» — только если ни одно решение
+    // не показано без верного ответа.
+    var shownN = tasks.filter(function (t) { return t.shown; }).length;
+    var shownBare = tasks.some(function (t) { return t.shown && !t.solved; });
+    h += '<p class="unit">' + 'Проверок всего: ' + attempts + ', неверных ответов: ' + allErr + '.' + (shownN ? ' Решение показано: ' + shownN + '.' : '') + (worst.length ? ' Больше всего ошибок: ' + worst.join(', ') + '.' : shownBare ? '' : ' Ошибок не было.') + '</p>';
     h += '<h3>По заданиям</h3><div class="tablewrap"><table><thead><tr><th>#</th><th>Mean</th><th>Median</th><th>Mode</th><th>Range</th><th>Результат</th></tr></thead><tbody>';
     tasks.forEach(function (t, i) {
       var r = (t.solved && t.firstTry) ? '<span class="pill good">С первой попытки</span>' : t.solved ? '<span class="pill retry">Попыток: ' + t.tries + '</span>' : '<span class="pill shown">Показано решение</span>';
@@ -888,6 +1006,8 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     if (sp && !sp.gone) return true;
     return !starting && !!tasks && !finished;
   };
+  window.__app = { parseModes: parseModes, ansOk: ansOk, sample: function (lv, i) { return buildTask(LEVELS[lv].plan[i]); }, plan: function (lv) { return LEVELS[lv].plan; } }; // для проверок (tools/polish-test.js)
+
   // Свой экран: выбранные уровень и количество; открывается стартовый экран с ними.
   window.appScreen = {
     save: function () { return { level: settings.level, count: settings.count }; },
