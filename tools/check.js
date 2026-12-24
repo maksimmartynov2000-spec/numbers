@@ -110,7 +110,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   // ---------- обновление: приложение само по себе, без опоры на его содержимое ----------
   // busy и экран подменяем, чтобы проверка подходила любому приложению; страницу удлиняем, чтобы было что прокручивать
   const phone = async () => {
-    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, locale: 'ru-RU' }); // «Версия N» — на языке устройства
     await ctx.addInitScript(() => {
       window.__busy = false; window.__screen = { tab: 'первая' }; window.__restored = null;
       const fix = (k, v) => Object.defineProperty(window, k, { get: () => v, set() {} });
@@ -156,6 +156,8 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     const c = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' });
     // ключ — как APP_KEY в index.html; поменяли его в приложении — прогресс у людей пропадёт, и проверка это покажет
     await c.addInitScript((d) => { for (const k in d) localStorage.setItem('app-' + location.pathname.replace(/[^a-z0-9]+/gi, '-') + ':' + k, JSON.stringify(d[k])); }, s['данные']);
+    // ключи без приставки приложения, как их писали первые версии
+    await c.addInitScript((d) => { for (const k in d) localStorage.setItem(k, d[k]); }, s['ключи как есть'] || {});
     const p = await c.newPage(), bad = [];
     p.on('pageerror', (e) => bad.push(String(e)));
     await p.goto(origin + '/saves/');

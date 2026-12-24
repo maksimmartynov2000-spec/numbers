@@ -1,43 +1,35 @@
-// Версия 5: подпись к числам в денежных сюжетах. На версии 4 падает, на версии 5 проходит.
+// Подписи к числам и сюжеты в денежных задачах: слово подходит к тому, что считают («Суммы» — карманные деньги,
+// «Цены» — остальное), знак — валюты языка заданий. Обновлено для версии 7 (семь языков, рупий нет).
 // Запуск: node tools/labels-test.js [папка с index.html]   (по умолчанию — корень репозитория; нужен Playwright)
-// Сюжет выбирается случайно, поэтому открываем серии, пока не встретятся все пять.
 const { chromium } = require('playwright');
 const path = require('path');
 const { pathToFileURL } = require('url');
-
 const PAGE = pathToFileURL(path.join(path.resolve(process.argv[2] || path.join(__dirname, '..')), 'index.html')).href;
-const WANT = [
-  [/наси горенг/, 'Цены в Rp:'], [/карманных денег/, 'Суммы в Rp:'], [/кофе/, 'Цены в Rp:'],
-  [/тетради/, 'Цены в ₽:'], [/обеда/, 'Цены в ₽:'],
-];
+const POCKET = { ru: /карманных денег/, 'en-GB': /pocket money/, 'en-US': /allowance/, de: /Taschengeld/, fr: /argent de poche/, es: /paga/, zh: /零花钱/ };
+const SUMS = { ru: 'Суммы в рублях:', 'en-GB': 'Amounts in £:', 'en-US': 'Amounts in $:', de: 'Beträge in €:', fr: 'Montants en €\u00a0:', es: 'Cantidades en €:', zh: '金额（元）：' };
+const PRICES = { ru: 'Цены в рублях:', 'en-GB': 'Prices in £:', 'en-US': 'Prices in $:', de: 'Preise in €:', fr: 'Prix en €\u00a0:', es: 'Precios en €:', zh: '价格（元）：' };
 
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage();
-  const seen = new Map();
   await page.goto(PAGE);
-  await page.evaluate(() => window.__splash.finish());
-  await page.waitForTimeout(900);
-  for (let k = 0; k < 60 && seen.size < WANT.length; k++) {
-    // серия из 10 лёгких: задание 6 — рупии, 9 — рубли
-    const texts = await page.evaluate(() => {
-      const out = [], tap = (s) => document.querySelector(s).click();
-      tap('.choice[data-v="easy"]'); tap('.choice[data-v="10"]'); tap('#go');
-      for (let i = 0; i < 10; i++) {
-        const c = document.querySelector('.ctx');
-        if (c) out.push(c.textContent);
-        tap('#show'); tap('#next');
-      }
-      tap('#change');
-      return out;
-    });
-    for (const t of texts) WANT.forEach(([rx], i) => { if (rx.test(t)) seen.set(i, t); });
-  }
+  await page.evaluate(() => { window.__splash.finish(); window.__app.closeSheet(); });
   let fails = 0;
-  WANT.forEach(([, want], i) => {
-    const t = seen.get(i), good = !!t && t.endsWith(' ' + want);
+  for (const id of Object.keys(SUMS)) {
+    const texts = await page.evaluate((id) => {
+      const A = window.__app, out = new Set(), tap = (s) => document.querySelector(s).click();
+      A.setLang(id, id);
+      for (let k = 0; k < 40; k++) {
+        tap('.choice[data-v="easy"]'); tap('.choice[data-v="10"]'); tap('#go');
+        [5, 8].forEach((i) => { A.goTo(i); out.add(document.querySelector('.ctx').textContent); });
+        A.goTo(9); tap('#show'); tap('#next'); tap('#change');
+      }
+      return [...out];
+    }, id);
+    const bad = texts.filter((t) => !t.endsWith(POCKET[id].test(t) ? SUMS[id] : PRICES[id]));
+    const good = texts.length === 5 && texts.filter((t) => POCKET[id].test(t)).length === 1 && !bad.length;
     if (!good) fails++;
-    console.log(`  ${good ? '✓' : '✗'} ждём «${want}» — ${t || 'сюжет не встретился'}`);
-  });
+    console.log(`  ${good ? '✓' : '✗'} ${id}: сюжетов ${texts.length}, «${SUMS[id]}» — только карманные деньги` + (bad.length ? ' — ' + bad[0] : ''));
+  }
   await browser.close();
   console.log(fails ? `\nНе прошло: ${fails}` : '\nВсё прошло.');
   process.exit(fails ? 1 : 0);

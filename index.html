@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·f3772d79">
-<meta name="app-version" content="6">
+<meta name="app-build" content="2026-12-24·8ff7424e">
+<meta name="app-version" content="7">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,6 +14,7 @@
 <title>Averages</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <!--
   Версия для людей (app-version) — целое число: каждый PR, который меняет приложение, поднимает его на 1.
   Метка сборки (app-build) должна оставаться в самом начале файла: её ставит tools/stamp.py — ту же, что в sw.js.
@@ -44,8 +45,8 @@
   --bad: #b83227;
   --bad-bg: #fbe7e4;
   --hint-bg: #fff4d6;
-  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
-  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -159,7 +160,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 .final { text-align: center; align-items: center; }
 .stats { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 14px; }
 .stats h3 { font-family: var(--display); font-size: 18px; margin: 0; }
-.bars { display: grid; grid-template-columns: 90px 1fr 34px; gap: 8px 12px; align-items: center; }
+.bars { display: grid; grid-template-columns: minmax(90px, max-content) 1fr 34px; gap: 8px 12px; align-items: center; }
 .bar { height: 14px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--bad); }
 .bars b { text-align: right; font-variant-numeric: tabular-nums; }
@@ -198,6 +199,41 @@ th { color: var(--muted); font-weight: 700; }
 footer.ver { text-align: center; font-size: 15px; color: var(--muted); margin-top: 12px; }
 .big { font-family: var(--display); font-size: 64px; font-weight: 800; color: var(--accent); line-height: 1; }
 @media (prefers-reduced-motion: no-preference) { .card { animation: rise .25s ease-out; } @keyframes rise { from { opacity: .0; transform: translateY(6px); } to { opacity: 1; transform: none; } } }
+/* ---------- Языки, настройки, установка на экран ---------- */
+main > header { position: relative; }
+.gear { position: absolute; right: -8px; top: -4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
+.ic { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.ic .l { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) { main.run .gear { position: static; flex: none; order: 3; margin: -10px -8px -10px -8px; align-self: center; } }
+html.sheet-on, html.sheet-on body { overflow: hidden; }
+.sheet { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; outline: none; overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.sheet[hidden] { display: none; }
+.sheet-in { max-width: 560px; min-height: 100%; margin: 0 auto; padding: 24px 16px 0; display: flex; flex-direction: column; gap: 20px; }
+.sheet h1 { font-size: 30px; }
+.sheet p { margin: 0; }
+.langs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.lang { min-height: 48px; padding: 8px 10px; background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 400; }
+.lang.on { border-color: var(--accent); background: var(--chip); color: var(--accent); font-weight: 700; }
+.sheet-foot { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 20px; background: var(--bg); }
+.sheet-foot button { width: 100%; min-height: 50px; }
+button.row { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; }
+.inst-pic { width: 88px; height: 88px; border-radius: 22px; background: var(--chip); color: var(--accent); display: grid; place-items: center; }
+.inst-pic .ic { width: 56px; height: 56px; }
+.inst-pic .l { stroke-width: 1.4; }
+.inst-ok { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ok); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; flex-direction: column; gap: 14px; }
+.steps li { counter-increment: st; display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.steps li::before { content: counter(st); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 16px; line-height: 28px; text-align: center; }
+.steps li > span { min-width: 0; }
+.steps .ic { width: 28px; height: 28px; vertical-align: -8px; padding: 3px; border-radius: 8px; background: var(--chip); color: var(--accent); }
+/* 中文: строки чуть свободнее, без искусственного жирного у мелкого текста */
+body:lang(zh-Hans), .ctx:lang(zh-Hans) { line-height: 1.7; }
+h1:lang(zh-Hans), h2:lang(zh-Hans) { line-height: 1.4; word-break: keep-all; } /* термин не рвётся пополам */
+.num:lang(zh-Hans), .field label:lang(zh-Hans), th:lang(zh-Hans) { line-height: 1.55; }
+h2, .banner, .choice, .tag, .steps li > span { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .tablewrap th { white-space: normal; hyphens: manual; align-self: end; } }
+@media (max-width: 380px) { .tablewrap { margin: 0 -8px; } .tablewrap table { font-size: 14px; } }
 /* ---------- Заставка ----------
    Видна сразу, ещё до скрипта. Сцену (одну из шести) раскладывает и анимирует скрипт заставки внизу страницы.
    Цвета: янтарный и синий показывают, откуда что взялось; итог — цветом приложения.
@@ -241,36 +277,588 @@ html.sp-on, html.sp-on body { overflow: hidden; }
 </head>
 <body>
 <!-- Заставка: видна сразу, ещё до скрипта. Сцену раскладывает и анимирует скрипт заставки (перед основным скриптом). -->
-<div id="splash" role="img" aria-label="Averages — загрузка">
+<div id="splash" role="img" aria-label="Averages">
   <div class="sp-in">
     <svg class="sp-ex" id="spEx" viewBox="0 0 360 300" aria-hidden="true"></svg>
     <div class="sp-title" id="spTitle" lang="en">Averages</div>
-    <div class="sp-sub" id="spSub" lang="en">Mean, median, mode, range</div>
+    <div class="sp-sub" id="spSub"></div>
     <div class="sp-bar" aria-hidden="true"><i></i></div>
   </div>
-  <div class="sp-hint" aria-hidden="true">Коснитесь, чтобы начать</div>
+  <div class="sp-hint" id="spHint" aria-hidden="true"></div>
 </div>
 <main>
   <header>
     <h1 lang="en">Averages</h1>
-    <p class="sub" id="sub">Выберите уровень и количество заданий.</p>
+    <p class="sub" id="sub"></p>
+    <button type="button" class="gear" id="gear"></button>
   </header>
 
   <details class="remind">
-    <summary>Напоминание</summary>
-    <dl>
-      <dt>Mean</dt><dd>Справедливая доля. Если бы всем досталось поровну, сколько получил бы каждый? Сложите все числа и поделите сумму на их количество.</dd>
-      <dt>Median</dt><dd>Середина. Расставьте числа по порядку от меньшего к большему и посмотрите, что стоит посередине.</dd>
-      <dt>Mode</dt><dd>Самое популярное число, которое встречается чаще всех. Бывает, что его нет, а бывает, что их два.</dd>
-      <dt>Range</dt><dd>Насколько числа разбросаны: наибольшее минус наименьшее.</dd>
-    </dl>
+    <summary id="remT"></summary>
+    <dl id="remL"></dl>
   </details>
 
-  <div class="progress" id="progress" aria-label="Прогресс"></div>
+  <div class="progress" id="progress"></div>
   <div id="stage"></div>
-  <footer class="ver">Версия <span id="ver"></span></footer>
+  <footer class="ver" id="verLine"></footer>
 </main>
+<!-- Первый запуск (языки, установка на экран) и настройки -->
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
 
+<script>
+// ===================== Языки: правила и функции =====================
+// Отдельный блок без привязки к задачам приложения: его можно целиком перенести в другое математическое приложение.
+//   L10N.list            — языки и их названия на них самих;  L10N.detect(navigator.languages) — язык устройства
+//   L10N.rules[язык]     — запись: десятичный знак, разряды, × ÷, деньги, перечисление, союз, порядковые, формы числа
+//   L10N.num / money / list / join / ord / count — число, сумма, «5; 7», «5 и 7», «3-е», «72 балла»
+//   L10N.add(язык, словарь), L10N.say(язык интерфейса, язык заданий, ключ, подстановки) — фразы
+//   L10N.number / numbers — разбор ввода: точка и запятая при любом языке, любой обычный разделитель и союз
+// Фраза — строка с {подстановками}. Варианты: { same, mix } — языки совпали (термины склоняются) или различаются
+// (термины вставлены как есть); { one, few, many, other } — форма по числу n.
+// Нет перевода — ошибка: она попадает в L10N.missing и валит проверку (tools/lang-test.js); на экране — сам ключ.
+window.L10N = (function () {
+  'use strict';
+  var NB = '\u00a0', NNB = '\u202f';
+  var list = [
+    { id: 'ru', name: 'Русский', html: 'ru' },
+    { id: 'en-GB', name: 'English (UK)', html: 'en-GB' },
+    { id: 'en-US', name: 'English (US)', html: 'en-US' },
+    { id: 'de', name: 'Deutsch', html: 'de' },
+    { id: 'fr', name: 'Français', html: 'fr' },
+    { id: 'es', name: 'Español', html: 'es' },
+    { id: 'zh', name: '中文', html: 'zh-Hans' }
+  ];
+  var ids = list.map(function (l) { return l.id; });
+  function has(id) { return ids.indexOf(id) > -1; }
+  function html(id) { return list[ids.indexOf(id)].html; }
+  function base(id) { return id.slice(0, 2); }
+
+  // Первый подходящий из языков устройства. en-US → US, прочие английские → UK; любой es, любой zh; ничего нет → UK.
+  function detect(langs) {
+    for (var i = 0; i < (langs || []).length; i++) {
+      var l = String(langs[i]).toLowerCase().replace(/_/g, '-'), b = l.split('-')[0];
+      if (b === 'en') return /^en(-[a-z]{4})?-us\b/.test(l) ? 'en-US' : 'en-GB';
+      if (has(b)) return b;
+    }
+    return 'en-GB';
+  }
+
+  function onePlural(n) { return n === 1 ? 'one' : 'other'; }
+  // groupMin — с какого числа цифр отделять разряды (по-испански 3600, но 36 000)
+  var rules = {
+    'ru': { dec: ',', group: NB, groupMin: 4, mul: '·', div: ':', sign: '₽', money: '{v}' + NB + '{s}', sep: '; ', and: ' и ', ord: '{n}-е',
+      plural: function (n) { var d = n % 10, h = n % 100; return n % 1 ? 'few' : h >= 11 && h <= 14 ? 'many' : d === 1 ? 'one' : d >= 2 && d <= 4 ? 'few' : 'many'; } },
+    'en-GB': { dec: '.', group: ',', groupMin: 4, mul: '×', div: '÷', sign: '£', money: '{s}{v}', sep: ', ', and: ' and ', plural: onePlural, ord: null },
+    'en-US': { dec: '.', group: ',', groupMin: 4, mul: '×', div: '÷', sign: '$', money: '{s}{v}', sep: ', ', and: ' and ', plural: onePlural, ord: null },
+    'de': { dec: ',', group: '.', groupMin: 4, mul: '·', div: ':', sign: '€', money: '{v}' + NB + '{s}', sep: '; ', and: ' und ', plural: onePlural, ord: '{n}.' },
+    'fr': { dec: ',', group: NNB, groupMin: 4, mul: '×', div: '÷', sign: '€', money: '{v}' + NB + '{s}', sep: NNB + '; ', and: ' et ', ord: '{n}ᵉ',
+      plural: function (n) { return Math.abs(n) < 2 ? 'one' : 'other'; } },
+    'es': { dec: ',', group: NB, groupMin: 5, mul: '·', div: ':', sign: '€', money: '{v}' + NB + '{s}', sep: '; ', and: ' y ', plural: onePlural, ord: '{n}.º' },
+    'zh': { dec: '.', group: '', groupMin: 99, mul: '×', div: '÷', sign: '元', money: '{v}' + NB + '{s}', sep: '、', and: '和', plural: function () { return 'other'; }, ord: '{n}' }
+  };
+
+  function num(id, v) {
+    var r = rules[id], s = String(Math.round(Math.abs(v) * 100) / 100).split('.');
+    if (s[0].length >= r.groupMin) s[0] = s[0].replace(/\B(?=(\d{3})+$)/g, r.group);
+    return (v < 0 ? '−' : '') + s.join(r.dec);
+  }
+  function money(id, v) { return rules[id].money.replace('{v}', num(id, v)).replace('{s}', rules[id].sign); }
+  function sepList(id, vals) { return vals.map(function (v) { return num(id, v); }).join(rules[id].sep); }
+  // «a, b и c»: союз — перед последним
+  function join(id, words) {
+    if (words.length < 2) return words.join('');
+    return words.slice(0, -1).join(id === 'zh' ? '、' : ', ') + rules[id].and + words[words.length - 1];
+  }
+  function ord(id, k) {
+    if (rules[id].ord) return rules[id].ord.replace('{n}', k);
+    var h = k % 100, d = k % 10;
+    return k + (h > 10 && h < 14 ? 'th' : d === 1 ? 'st' : d === 2 ? 'nd' : d === 3 ? 'rd' : 'th');
+  }
+  function form(id, n, forms) {
+    var f = forms[rules[id].plural(n)];
+    return f === undefined ? forms.other : f;
+  }
+  // число со словом: forms — { one: '{v} балл', few: '{v} балла', … }
+  function count(id, n, forms) { return form(id, n, forms).replace('{v}', num(id, n)); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // ---------- словари ----------
+  var dict = {}, missing = [];
+  // французский: неразрывный пробел перед : ; ? ! и внутри « »
+  function typo(id, v) {
+    if (id !== 'fr') return v;
+    if (typeof v === 'string') return v.replace(/ ([:»])/g, NB + '$1').replace(/ ([;?!])/g, NNB + '$1').replace(/« /g, '«' + NB);
+    var o = {}; for (var k in v) o[k] = typo(id, v[k]); return o;
+  }
+  function add(id, words) { dict[id] = dict[id] || {}; for (var k in words) dict[id][k] = typo(id, words[k]); }
+  function lost(id, key) { var m = id + ': ' + key; if (missing.indexOf(m) < 0) missing.push(m); return '[' + key + ']'; }
+  function word(id, key) { var v = dict[id] && dict[id][key]; return v === undefined ? lost(id, key) : v; }
+  function say(ui, task, key, p) {
+    var v = word(ui, key);
+    if (v && v.same !== undefined) v = base(ui) === base(task) ? v.same : v.mix;
+    if (v && typeof v === 'object') v = form(ui, p && p.n, v);
+    if (typeof v !== 'string') return lost(ui, key);
+    return v.replace(/\{(\w+)\}/g, function (m, k) { return p && p[k] !== undefined ? p[k] : lost(ui, key + ' {' + k + '}'); });
+  }
+
+  // ---------- разбор ввода ----------
+  // Полноширинные цифры и знаки → обычные; любые пробелы → пробел.
+  function plain(s) {
+    return String(s).replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); })
+      .replace(/[\s\u00a0\u202f\u2007\u2009\u3000]/g, ' ').replace(/。/g, '.');
+  }
+  // Одно число: десятичный знак — точка или запятая при любом языке.
+  function number(s) {
+    s = plain(s).replace(/ /g, '').replace(',', '.');
+    return s === '' ? NaN : Number(s);
+  }
+  // Несколько целых чисел. Разделяют запятая, точка с запятой, 、 , пробел или союз. Но пробел бывает и внутри числа:
+  // «2 000». Он считается частью числа, если после него ровно три цифры. Запись двусмысленная («100 200» — это 100200
+  // или 100 и 200?) — выбираем прочтение, все числа которого есть среди have; подходят оба — то, где чисел меньше.
+  function numbers(s, have) {
+    have = have || [];
+    var out = [];
+    plain(s).replace(/、|&|(^|[\s\d])(?:и|and|und|et|y|e)(?=[\s\d]|$)|[和与跟及]/gi, function (m, p) { return (p || '') + ','; })
+      .split(/[,;]+/).forEach(function (part) {
+        var tk = part.trim().split(/\s+/).filter(Boolean), best = null;
+        if (!tk.length) return;
+        (function walk(i, acc) {
+          if (i === tk.length) {
+            var miss = acc.filter(function (v) { return have.indexOf(v) === -1; }).length;
+            if (!best || miss < best.miss || (miss === best.miss && acc.length < best.vals.length)) best = { miss: miss, vals: acc.slice() };
+            return;
+          }
+          var j = i, txt = tk[i];
+          acc.push(Number(txt)); walk(i + 1, acc); acc.pop();
+          if (!/^\d{1,3}$/.test(txt)) return;
+          while (j + 1 < tk.length && /^\d{3}$/.test(tk[j + 1])) { j++; txt += tk[j]; acc.push(Number(txt)); walk(j + 1, acc); acc.pop(); }
+        })(0, []);
+        out = out.concat(best.vals);
+      });
+    return out;
+  }
+
+  return { list: list, ids: ids, has: has, html: html, base: base, detect: detect, rules: rules, num: num, money: money, sepList: sepList, join: join,
+    ord: ord, count: count, cap: cap, add: add, word: word, say: say, dict: dict, missing: missing, number: number, numbers: numbers };
+})();
+</script>
+<script>
+// ===================== Словари приложения =====================
+// t.* — слова языка заданий (термины, сюжеты, единицы), остальное — язык интерфейса. Новая строка — сразу во все словари.
+(function (L) {
+  'use strict';
+  // Знаки для рисунков в инструкциях: [dots] [dotsv] [share] [plus] [inst] — их подставляет рисовалка установки.
+  L.add('ru', {
+    't.heads': 'Среднее|Медиана|Мода|Размах', // подписи столбцов: коротко, в тесной таблице
+    't.mean': 'среднее арифметическое', 't.meanShort': 'среднее', 't.median': 'медиана', 't.mode': 'мода', 't.range': 'размах', 't.sum': 'сумма',
+    't.prices': 'Цены в рублях:', 't.sums': 'Суммы в рублях:',
+    't.min': { other: '{v} мин' }, 't.points': { one: '{v} балл', few: '{v} балла', many: '{v} баллов' },
+    't.homework': 'Маша записывала, сколько минут она делала домашнее задание каждый день.',
+    't.swim': 'Пловец записывал, сколько минут он тренировался каждый день.',
+    't.test': 'Класс написал тест по математике. Вот баллы (из 100).',
+    't.a1': 'Друзья сравнили цену билета в разных кинотеатрах.', 't.a2': 'Ребята сравнили цену одной и той же пиццы в разных кафе.', 't.a3': 'Ученики рассказали, сколько карманных денег они получают за неделю.',
+    't.b1': 'Лена сравнила цену тетради в разных магазинах.', 't.b2': 'Школьники сравнили цену обеда в разных столовых.',
+    't.small': 'Дима сравнил цену ксерокопии одной страницы в разных местах.', 't.mid': 'Лена сравнила цену тетради в разных магазинах.', 't.large': 'Друзья сравнили цену билета в разных кинотеатрах.',
+
+    splashTap: 'Коснитесь, чтобы начать', splashLoading: 'Averages — загрузка',
+    subStart: 'Выберите уровень и количество заданий.', subRun: 'Заданий: {n} · Уровень: {level}. Каждое немного сложнее предыдущего.',
+    remind: 'Напоминание',
+    remMean: 'Справедливая доля. Если бы всем досталось поровну, сколько получил бы каждый? Сложите все числа и поделите сумму на их количество.',
+    remMedian: 'Середина. Расставьте числа по порядку от меньшего к большему и посмотрите, что стоит посередине.',
+    remMode: { same: 'Самое популярное число, которое встречается чаще всех. Бывает, что её нет, а бывает, что их две.', mix: 'Самое популярное число, которое встречается чаще всех. Бывает, что его нет, а бывает, что их два.' },
+    remRange: 'Насколько числа разбросаны: наибольшее минус наименьшее.',
+    progress: 'Прогресс', numbers: 'Числа', level: 'Уровень', howMany: 'Количество заданий',
+    easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный',
+    easyNote: { same: '5–7 небольших чисел, понятная мода, простые сюжетные задачи', mix: '5–7 небольших чисел, понятный {mode}, простые сюжетные задачи' },
+    mediumNote: { same: '5–9 чисел, чётное количество, особые случаи моды, сюжетные задачи', mix: '5–9 чисел, чётное количество, особые случаи {mode}, сюжетные задачи' },
+    hardNote: { same: '8–10 больших чисел, ничьи и наборы без моды, сюжетные задачи', mix: '8–10 больших чисел, ничьи и наборы без {mode}, сюжетные задачи' },
+    minutes: { one: 'Примерно {a}–{n} минуту.', few: 'Примерно {a}–{n} минуты.', many: 'Примерно {a}–{n} минут.' },
+    start: 'Начать', check: 'Проверить', show: 'Показать решение', next: 'Дальше', goOn: 'Дальше', finish: 'Завершить',
+    taskOf: 'Задание {i} из {n}',
+    tagWarm: 'Разминка', tagEven: 'Чётное количество чисел', tagNone: 'Ни одно число не повторяется', tagStory: 'Сюжетная задача', tagMore: 'Больше чисел',
+    tagTwo: { same: 'Две моды', mix: 'Два {mode}' }, tagHard: 'Вызов', tagBig: 'Большой набор', tagTen: 'Десять чисел', tagNoneTen: { same: 'Нет моды, десять чисел', mix: 'Нет {mode}, десять чисел' },
+    find: { same: 'Найдите среднее арифметическое, медиану, моду и размах', mix: 'Найдите {mean}, {median}, {mode} и {range}' },
+    askMoney: 'Вводите только число, без {sign}. Пример: {ex}', askMin: 'Ответы в минутах.', askPoints: 'Ответы в баллах.',
+    modeHint: { same: 'если две, запишите обе: {ex}', mix: 'если два, запишите оба: {ex}' }, noMode: { same: 'Моды нет', mix: '{Mode} нет' },
+    right: 'Верно', wrong: 'Пока нет', enterFirst: 'Сначала введите ответы.', allFirst: 'Все четыре ответа верны. Отлично!', allRight: 'Все четыре ответа верны.', think: 'Над частью ответов стоит подумать ещё.',
+    hintMedian: '{Median}: вы сначала расставили числа по порядку?',
+    hintMode: '{Mode}: найдите число, которое встречается чаще всех. Если все числа встречаются по одному разу, отметьте «{noMode}».',
+    hintMean: '{Mean}: проверьте сумму, затем поделите её на количество чисел.', hintRange: '{Range}: наибольшее минус наименьшее.',
+    solution: 'Решение', step1: '1. Расставьте числа по порядку.',
+    solMean: 'Сумма: {expr}. Если бы все {n} чисел были одинаковыми, каждое равнялось бы {div} = {ans}.',
+    solOdd: 'Чисел {n}, их нечётное количество, поэтому одно число стоит ровно посередине: {k} по счёту. Это {ans}. С каждой стороны от него по {h} числа.',
+    solEven: 'Чисел {n}, их чётное количество, поэтому посередине два числа: {two}. Одного среднего числа нет, берём точку ровно между ними: {div} = {ans}.',
+    solNone: 'Каждое число встречается только один раз, значит, самого популярного нет. {noMode}.',
+    solOne: { few: 'Число {v} встречается {n} раза, чаще остальных. {Mode} = {ans}.', many: 'Число {v} встречается {n} раз, чаще остальных. {Mode} = {ans}.' },
+    solTwo: { few: 'Числа {two} встречаются по {n} раза, и чаще них нет никого. Ничья, поэтому два значения: {ans}.', many: 'Числа {two} встречаются по {n} раз, и чаще них нет никого. Ничья, поэтому два значения: {ans}.' },
+    solRange: 'Наибольшее минус наименьшее: {div} = {ans}. Это показывает, насколько числа разбросаны.',
+    done: 'Готово', finalText: 'заданий, где все четыре ответа верны с первой попытки.', byTopic: 'Ошибки по темам',
+    sumChecks: 'Проверок всего: {a}, неверных ответов: {e}.', sumShown: 'Решение показано: {n}.', sumWorst: 'Больше всего ошибок: {list}.', sumClean: 'Ошибок не было.',
+    byTask: 'По заданиям', result: 'Результат', pillFirst: 'С первой попытки', pillTries: 'Попыток: {n}', pillShown: 'Показано решение',
+    again: 'Тот же уровень, новые числа', change: 'Изменить уровень или количество', version: 'Версия {n}',
+
+    settings: 'Настройки', pickLang: 'Выберите языки', taskLang: 'Язык заданий', taskNote: 'Задачи, термины и запись чисел', uiLang: 'Язык интерфейса', uiNote: 'Кнопки, подсказки и объяснения',
+    close: 'Готово', back: 'Назад', later: 'Позже', install: 'Установить', installRow: 'Установить на экран', installed: 'Уже установлено',
+    instTitle: 'Добавьте Averages на экран', instWhy: 'Приложение будет открываться одним касанием, даже без интернета.',
+    instInApp: 'Страница открыта внутри другого приложения, отсюда установить нельзя.', inApp1: 'Откройте меню [dots] и выберите пункт «Открыть в браузере» или «Открыть в Safari». Название зависит от приложения.', inApp2: 'Или скопируйте ссылку и вставьте её в браузер.', copy: 'Скопировать ссылку', copied: 'Скопировано', inApp3: 'Дальше приложение подскажет, что делать.',
+    openSafari: 'Откройте эту страницу в Safari.', openChrome: 'Откройте эту страницу в Chrome.', openChromeEdge: 'Откройте эту страницу в Chrome или Edge.',
+    ios1: 'Нажмите [dots], затем <b>Поделиться</b> [share]. Если [share] видно сразу, нажмите его.', ios2: 'Прокрутите список вниз и выберите <b>На экран «Домой»</b> [plus].', ios3: 'Включите <b>Открыть как веб-приложение</b> и нажмите <b>Добавить</b>.',
+    ipad1: 'Нажмите [share] вверху экрана, затем <b>Показать больше</b>.', ipad2: 'Выберите <b>На экран «Домой»</b> [plus].',
+    and1: 'Нажмите [dotsv] справа от адресной строки.', and2: 'Выберите <b>Установить и создать ярлык</b>, затем <b>Установить</b>.', and3: 'Следуйте инструкциям на экране.',
+    chr1: 'Нажмите [dotsv] в правом верхнем углу.', chr2: 'Выберите <b>Транслировать, сохранить, поделиться</b>, затем <b>Установить страницу как приложение</b>.',
+    edg1: 'Нажмите [dots] <b>Параметры и многое другое</b> в верхнем углу.', edg2: 'Выберите <b>Другие инструменты</b>, затем <b>Приложения</b>, затем <b>Установите этот сайт как приложение</b>.',
+    mac1: 'В строке меню выберите <b>Файл</b>, затем <b>Добавить в Dock</b>.', mac2: 'Нажмите <b>Добавить</b>.', macNote: 'Нужна macOS Sonoma 14 или новее.'
+  });
+
+  var gb = {
+    't.heads': 'Mean|Median|Mode|Range',
+    't.mean': 'mean', 't.meanShort': 'mean', 't.median': 'median', 't.mode': 'mode', 't.range': 'range', 't.sum': 'sum',
+    't.prices': 'Prices in £:', 't.sums': 'Amounts in £:',
+    't.min': { other: '{v} min' }, 't.points': { one: '{v} mark', other: '{v} marks' },
+    't.homework': 'Emily wrote down how many minutes she spent on her homework each day.',
+    't.swim': 'A swimmer wrote down how many minutes he trained each day.',
+    't.test': 'A class took a maths test. Here are the marks (out of 100).',
+    't.a1': 'Some friends compared the price of a ticket at different cinemas.', 't.a2': 'Jack compared the price of the same board game in different shops.', 't.a3': 'Some pupils said how much pocket money they get each week.',
+    't.b1': 'Olivia compared the price of the same book in different shops.', 't.b2': 'Some friends compared the price of lunch in different cafés.',
+    't.small': 'Olivia compared the price of the same book in different shops.', 't.mid': 'Jack compared the price of a school bag in different shops.', 't.large': 'Harry compared the price of a bike in different shops.',
+
+    splashTap: 'Tap to start', splashLoading: 'Averages — loading',
+    subStart: 'Choose a level and the number of questions.', subRun: 'Questions: {n} · Level: {level}. Each one is a little harder than the last.',
+    remind: 'Reminder',
+    remMean: 'A fair share. If everyone got the same amount, how much would each person get? Add up all the numbers and divide the total by how many there are.',
+    remMedian: 'The middle. Put the numbers in order from smallest to largest and see what is in the middle.',
+    remMode: 'The most popular number, the one that appears most often. Sometimes there isn’t one, and sometimes there are two.',
+    remRange: 'How spread out the numbers are: the largest minus the smallest.',
+    progress: 'Progress', numbers: 'Numbers', level: 'Level', howMany: 'Number of questions',
+    easy: 'Easy', medium: 'Medium', hard: 'Hard',
+    easyNote: '5–7 small numbers, a clear {mode}, simple word problems', mediumNote: '5–9 numbers, sometimes an even count, special cases of the {mode}, word problems', hardNote: '8–10 larger numbers, ties and sets with no {mode}, word problems',
+    minutes: { other: 'About {a}–{n} minutes.' },
+    start: 'Start', check: 'Check', show: 'Show solution', next: 'Next', goOn: 'Next', finish: 'Finish',
+    taskOf: 'Question {i} of {n}',
+    tagWarm: 'Warm-up', tagEven: 'An even number of values', tagNone: 'No number repeats', tagStory: 'Word problem', tagMore: 'More numbers',
+    tagTwo: { same: 'Two modes', mix: 'Two values for the {mode}' }, tagHard: 'Challenge', tagBig: 'A big set', tagTen: 'Ten numbers', tagNoneTen: 'No {mode}, ten numbers',
+    find: { same: 'Find the mean, median, mode and range', mix: 'Find: {mean}, {median}, {mode} and {range}' },
+    askMoney: 'Type the number only, without {sign}. Example: {ex}', askMin: 'Give your answers in minutes.', askPoints: 'Give your answers in marks.',
+    modeHint: 'if there are two, type both: {ex}', noMode: 'No {mode}',
+    right: 'Correct', wrong: 'Not yet', enterFirst: 'Type your answers first.', allFirst: 'All four answers are correct. Excellent!', allRight: 'All four answers are correct.', think: 'Some of your answers need another look.',
+    hintMedian: '{Median}: did you put the numbers in order first?',
+    hintMode: '{Mode}: find the number that appears most often. If every number appears only once, tick “{noMode}”.',
+    hintMean: '{Mean}: check your total, then divide it by how many numbers there are.', hintRange: '{Range}: the largest minus the smallest.',
+    solution: 'Solution', step1: '1. Put the numbers in order.',
+    solMean: 'Total: {expr}. If all {n} numbers were the same, each would be {div} = {ans}.',
+    solOdd: 'There are {n} numbers. That is an odd number, so one number is exactly in the middle: the {k}. It is {ans}. There are {h} numbers on each side of it.',
+    solEven: 'There are {n} numbers. That is an even number, so there are two numbers in the middle: {two}. There is no single middle number, so take the point exactly halfway between them: {div} = {ans}.',
+    solNone: 'Every number appears only once, so there is no most popular one. {noMode}.',
+    solOne: { other: 'The number {v} appears {n} times, more often than any other. {Mode} = {ans}.' },
+    solTwo: { other: 'The numbers {two} each appear {n} times, and nothing appears more often. It is a tie, so there are two values: {ans}.' },
+    solRange: 'The largest minus the smallest: {div} = {ans}. This shows how spread out the numbers are.',
+    done: 'Finished', finalText: 'questions with all four answers correct on the first try.', byTopic: 'Mistakes by topic',
+    sumChecks: 'Total checks: {a}, wrong answers: {e}.', sumShown: 'Solutions shown: {n}.', sumWorst: 'Most mistakes: {list}.', sumClean: 'No mistakes.',
+    byTask: 'By question', result: 'Result', pillFirst: 'First try', pillTries: 'Tries: {n}', pillShown: 'Solution shown',
+    again: 'Same level, new numbers', change: 'Change level or number of questions', version: 'Version {n}',
+
+    settings: 'Settings', pickLang: 'Choose your languages', taskLang: 'Question language', taskNote: 'Questions, terms and how numbers are written', uiLang: 'App language', uiNote: 'Buttons, hints and explanations',
+    close: 'Done', back: 'Back', later: 'Later', install: 'Install', installRow: 'Add to your screen', installed: 'Already installed',
+    instTitle: 'Add Averages to your screen', instWhy: 'It will open with one tap, even without the internet.',
+    instInApp: 'This page is open inside another app, so you can’t install it from here.', inApp1: 'Open the [dots] menu and choose “Open in browser” or “Open in Safari”. The wording depends on the app.', inApp2: 'Or copy the link and paste it into your browser.', copy: 'Copy link', copied: 'Copied', inApp3: 'The app will then show you what to do.',
+    openSafari: 'Open this page in Safari.', openChrome: 'Open this page in Chrome.', openChromeEdge: 'Open this page in Chrome or Edge.',
+    ios1: 'Tap [dots], then tap <b>Share</b> [share]. If you can already see [share], tap it.', ios2: 'Scroll down the list and tap <b>Add to Home Screen</b> [plus].', ios3: 'Turn on <b>Open as Web App</b> and tap <b>Add</b>.',
+    ipad1: 'Tap [share] at the top of the screen, then tap <b>View More</b>.', ipad2: 'Tap <b>Add to Home Screen</b> [plus].',
+    and1: 'Tap [dotsv] to the right of the address bar.', and2: 'Tap <b>Install and create shortcut</b>, then <b>Install</b>.', and3: 'Follow the on-screen instructions.',
+    chr1: 'Click [dotsv] at the top right.', chr2: 'Choose <b>Cast, save and share</b>, then <b>Install page as app…</b>',
+    edg1: 'Click [dots] <b>Settings and more</b> in the top corner.', edg2: 'Choose <b>More tools</b>, then <b>Apps</b>, then <b>Install this site as an app</b>.',
+    mac1: 'In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>.', mac2: 'Click <b>Add</b>.', macNote: 'You need macOS Sonoma 14 or later.'
+  };
+  L.add('en-GB', gb);
+  L.add('en-US', gb);
+  L.add('en-US', {
+    't.prices': 'Prices in $:', 't.sums': 'Amounts in $:', 't.points': { one: '{v} point', other: '{v} points' },
+    't.test': 'A class took a math test. Here are the scores (out of 100 points).',
+    't.a1': 'Some friends compared the price of a ticket at different movie theaters.', 't.a2': 'Jack compared the price of the same board game in different stores.', 't.a3': 'Some students said how much allowance they get each week.',
+    't.b1': 'Olivia compared the price of the same book in different stores.', 't.b2': 'Some friends compared the price of lunch in different cafés.',
+    't.small': 'Olivia compared the price of the same book in different stores.', 't.mid': 'Jack compared the price of a backpack in different stores.', 't.large': 'Mason compared the price of a bike in different stores.',
+    askPoints: 'Give your answers in points.', hintMode: '{Mode}: find the number that appears most often. If every number appears only once, check “{noMode}”.',
+    chr2: 'Choose <b>Cast, save, and share</b>, then <b>Install page as app…</b>'
+  });
+
+  L.add('de', {
+    't.heads': 'Mittel\u00adwert|Median|Modal\u00adwert|Spann\u00adweite', // подписи столбцов: коротко, в тесной таблице
+    't.mean': 'arithmetisches Mittel', 't.meanShort': 'Mittelwert', 't.median': 'Median', 't.mode': 'Modalwert', 't.range': 'Spannweite', 't.sum': 'Summe',
+    't.prices': 'Preise in €:', 't.sums': 'Beträge in €:',
+    't.min': { other: '{v} min' }, 't.points': { one: '{v} Punkt', other: '{v} Punkte' },
+    't.homework': 'Lena hat aufgeschrieben, wie viele Minuten sie jeden Tag für die Hausaufgaben gebraucht hat.',
+    't.swim': 'Ein Schwimmer hat aufgeschrieben, wie viele Minuten er jeden Tag trainiert hat.',
+    't.test': 'Eine Klasse hat einen Mathetest geschrieben. Hier sind die Punktzahlen (von 100).',
+    't.a1': 'Einige Freunde haben verglichen, was eine Kinokarte in verschiedenen Kinos kostet.', 't.a2': 'Jonas hat verglichen, was dasselbe Brettspiel in verschiedenen Geschäften kostet.', 't.a3': 'Einige Schülerinnen und Schüler haben erzählt, wie viel Taschengeld sie pro Woche bekommen.',
+    't.b1': 'Mia hat verglichen, was dasselbe Buch in verschiedenen Geschäften kostet.', 't.b2': 'Einige Freunde haben verglichen, was ein Mittagessen in verschiedenen Cafés kostet.',
+    't.small': 'Mia hat verglichen, was dasselbe Buch in verschiedenen Geschäften kostet.', 't.mid': 'Jonas hat verglichen, was ein Schulrucksack in verschiedenen Geschäften kostet.', 't.large': 'Paul hat verglichen, was ein Fahrrad in verschiedenen Geschäften kostet.',
+
+    splashTap: 'Zum Starten tippen', splashLoading: 'Averages wird geladen',
+    subStart: 'Wähle ein Level und die Anzahl der Aufgaben.', subRun: 'Aufgaben: {n} · Level: {level}. Jede ist ein bisschen schwerer als die vorherige.',
+    remind: 'Zur Erinnerung',
+    remMean: 'Gerecht verteilt. Wie viel bekäme jeder, wenn alle gleich viel bekämen? Addiere alle Zahlen und teile die Summe durch ihre Anzahl.',
+    remMedian: 'Die Mitte. Ordne die Zahlen von der kleinsten zur größten und schau, was in der Mitte steht.',
+    remMode: 'Die beliebteste Zahl, also die, die am häufigsten vorkommt. Manchmal gibt es keine, manchmal gibt es zwei.',
+    remRange: 'Wie weit die Zahlen auseinanderliegen: die größte minus die kleinste.',
+    progress: 'Fortschritt', numbers: 'Zahlen', level: 'Level', howMany: 'Anzahl der Aufgaben',
+    easy: 'Leicht', medium: 'Mittel', hard: 'Schwer',
+    easyNote: { same: '5–7 kleine Zahlen, eindeutiger Modalwert, einfache Textaufgaben', mix: '5–7 kleine Zahlen, {mode} leicht zu finden, einfache Textaufgaben' },
+    mediumNote: { same: '5–9 Zahlen, auch gerade Anzahl, Sonderfälle beim Modalwert, Textaufgaben', mix: '5–9 Zahlen, auch gerade Anzahl, Sonderfälle bei {mode}, Textaufgaben' },
+    hardNote: '8–10 große Zahlen, Gleichstand oder kein {mode}, Textaufgaben',
+    minutes: { other: 'Etwa {a}–{n} Minuten.' },
+    start: 'Starten', check: 'Prüfen', show: 'Lösung zeigen', next: 'Weiter', goOn: 'Weiter', finish: 'Beenden',
+    taskOf: 'Aufgabe {i} von {n}',
+    tagWarm: 'Aufwärmen', tagEven: 'Gerade Anzahl', tagNone: 'Keine Zahl doppelt', tagStory: 'Textaufgabe', tagMore: 'Mehr Zahlen',
+    tagTwo: { same: 'Zwei Modalwerte', mix: 'Zwei Werte für {mode}' }, tagHard: 'Knobelaufgabe', tagBig: 'Viele Zahlen', tagTen: 'Zehn Zahlen', tagNoneTen: 'Kein {mode}, zehn Zahlen',
+    find: { same: 'Bestimme das arithmetische Mittel, den Median, den Modalwert und die Spannweite', mix: 'Bestimme: {mean}, {median}, {mode} und {range}' },
+    askMoney: 'Gib nur die Zahl ein, ohne {sign}. Beispiel: {ex}', askMin: 'Gib die Antworten in Minuten an.', askPoints: 'Gib die Antworten in Punkten an.',
+    modeHint: 'bei zwei Werten beide eingeben: {ex}', noMode: 'Kein {mode}',
+    right: 'Richtig', wrong: 'Noch nicht', enterFirst: 'Gib zuerst deine Antworten ein.', allFirst: 'Alle vier Antworten sind richtig. Super!', allRight: 'Alle vier Antworten sind richtig.', think: 'Schau dir einige Antworten noch einmal an.',
+    hintMedian: '{Median}: Hast du die Zahlen zuerst der Größe nach geordnet?',
+    hintMode: '{Mode}: Finde die Zahl, die am häufigsten vorkommt. Wenn jede Zahl nur einmal vorkommt, setze das Häkchen bei „{noMode}“.',
+    hintMean: '{Mean}: Prüfe die Summe und teile sie dann durch die Anzahl der Zahlen.', hintRange: '{Range}: die größte minus die kleinste Zahl.',
+    solution: 'Lösung', step1: '1. Ordne die Zahlen der Größe nach.',
+    solMean: 'Summe: {expr}. Wären alle {n} Zahlen gleich, dann wäre jede {div} = {ans}.',
+    solOdd: 'Es sind {n} Zahlen, also eine ungerade Anzahl. Deshalb steht eine Zahl genau in der Mitte: die {k} Zahl. Das ist {ans}. Auf jeder Seite davon stehen {h} Zahlen.',
+    solEven: 'Es sind {n} Zahlen, also eine gerade Anzahl. Deshalb stehen zwei Zahlen in der Mitte: {two}. Eine einzelne mittlere Zahl gibt es nicht, also nehmen wir den Wert genau dazwischen: {div} = {ans}.',
+    solNone: 'Jede Zahl kommt nur einmal vor, also ist keine die häufigste. {noMode}.',
+    solOne: { other: 'Die Zahl {v} kommt {n}‑mal vor, öfter als alle anderen. {Mode} = {ans}.' },
+    solTwo: { other: 'Die Zahlen {two} kommen jeweils {n}‑mal vor, und keine kommt öfter vor. Gleichstand, also gibt es zwei Werte: {ans}.' },
+    solRange: 'Größte minus kleinste Zahl: {div} = {ans}. Das zeigt, wie weit die Zahlen auseinanderliegen.',
+    done: 'Fertig', finalText: 'Aufgaben, bei denen alle vier Antworten beim ersten Versuch richtig waren.', byTopic: 'Fehler nach Thema',
+    sumChecks: 'Überprüfungen: {a}, falsche Antworten: {e}.', sumShown: 'Lösung angezeigt: {n}.', sumWorst: 'Die meisten Fehler: {list}.', sumClean: 'Keine Fehler.',
+    byTask: 'Nach Aufgaben', result: 'Ergebnis', pillFirst: 'Beim ersten Versuch', pillTries: 'Versuche: {n}', pillShown: 'Lösung angezeigt',
+    again: 'Gleiches Level, neue Zahlen', change: 'Level oder Anzahl ändern', version: 'Version {n}',
+
+    settings: 'Einstellungen', pickLang: 'Wähle deine Sprachen', taskLang: 'Sprache der Aufgaben', taskNote: 'Textaufgaben, Begriffe und Schreibweise der Zahlen', uiLang: 'Sprache der App', uiNote: 'Tasten, Tipps und Erklärungen',
+    close: 'Fertig', back: 'Zurück', later: 'Später', install: 'Installieren', installRow: 'Als App hinzufügen', installed: 'Schon installiert',
+    instTitle: 'Averages als App hinzufügen', instWhy: 'Dann öffnest du die App mit einem Tippen, auch ohne Internet.',
+    instInApp: 'Diese Seite ist in einer anderen App geöffnet. Von hier aus kannst du sie nicht installieren.', inApp1: 'Öffne das Menü [dots] und wähle „Im Browser öffnen“ oder „In Safari öffnen“. Der Name hängt von der App ab.', inApp2: 'Oder kopiere den Link und füge ihn im Browser ein.', copy: 'Link kopieren', copied: 'Kopiert', inApp3: 'Danach zeigt dir die App, wie es weitergeht.',
+    openSafari: 'Öffne diese Seite in Safari.', openChrome: 'Öffne diese Seite in Chrome.', openChromeEdge: 'Öffne diese Seite in Chrome oder Edge.',
+    ios1: 'Tippe auf [dots] und dann auf <b>Teilen</b> [share]. Wenn du [share] schon siehst, tippe direkt darauf.', ios2: 'Scrolle in der Liste nach unten und tippe auf <b>Zu Home-Bildschirm hinzufügen</b> [plus].', ios3: 'Aktiviere <b>Als Web-App öffnen</b> und tippe auf <b>Hinzufügen</b>.',
+    ipad1: 'Tippe oben auf [share] und dann auf <b>Mehr anzeigen</b>.', ipad2: 'Tippe auf <b>Zum Home-Bildschirm</b> [plus].',
+    and1: 'Tippe rechts neben der Adressleiste auf [dotsv].', and2: 'Tippe auf <b>Installieren und Verknüpfung erstellen</b> und dann auf <b>Installieren</b>.', and3: 'Folge der Anleitung auf dem Bildschirm.',
+    chr1: 'Klicke rechts oben auf [dotsv].', chr2: 'Wähle <b>Streamen, speichern und teilen</b> und dann <b>Seite als App installieren…</b>',
+    edg1: 'Klicke oben in der Ecke auf [dots] <b>Einstellungen und mehr</b>.', edg2: 'Wähle <b>Weitere Tools</b>, dann <b>Apps</b> und dann <b>Installieren Sie diese Website als App</b>.',
+    mac1: 'Wähle in der Menüleiste <b>Ablage</b> und dann <b>Zum Dock hinzufügen</b>.', mac2: 'Klicke auf <b>Hinzufügen</b>.', macNote: 'Dafür brauchst du macOS Sonoma 14 oder neuer.'
+  });
+
+  L.add('fr', {
+    't.heads': 'Moyenne|Médiane|Mode|Étendue', // подписи столбцов: коротко, в тесной таблице
+    't.mean': 'moyenne', 't.meanShort': 'moyenne', 't.median': 'médiane', 't.mode': 'mode', 't.range': 'étendue', 't.sum': 'somme',
+    't.prices': 'Prix en € :', 't.sums': 'Montants en € :',
+    't.min': { other: '{v} min' }, 't.points': { one: '{v} point', other: '{v} points' },
+    't.homework': 'Léa a noté combien de minutes elle a passées chaque jour à faire ses devoirs.',
+    't.swim': 'Un nageur a noté combien de minutes il s’est entraîné chaque jour.',
+    't.test': 'Une classe a fait un contrôle de maths. Voici les points obtenus (sur 100).',
+    't.a1': 'Des amis ont comparé le prix d’une place dans différents cinémas.', 't.a2': 'Lucas a comparé le prix du même jeu de société dans différents magasins.', 't.a3': 'Des élèves ont dit combien d’argent de poche ils reçoivent par semaine.',
+    't.b1': 'Chloé a comparé le prix du même livre dans différents magasins.', 't.b2': 'Des amis ont comparé le prix d’un déjeuner dans différents cafés.',
+    't.small': 'Chloé a comparé le prix du même livre dans différents magasins.', 't.mid': 'Lucas a comparé le prix d’un sac à dos dans différents magasins.', 't.large': 'Hugo a comparé le prix d’un vélo dans différents magasins.',
+
+    splashTap: 'Touche l’écran pour commencer', splashLoading: 'Averages — chargement',
+    subStart: 'Choisis un niveau et le nombre d’exercices.', subRun: 'Exercices : {n} · Niveau : {level}. Chacun est un peu plus difficile que le précédent.',
+    remind: 'Rappel',
+    remMean: 'Le partage équitable. Si tout le monde recevait la même part, combien aurait chacun ? Additionne tous les nombres, puis divise la somme par le nombre de valeurs.',
+    remMedian: 'Le milieu. Range les nombres du plus petit au plus grand et regarde ce qui se trouve au milieu.',
+    remMode: 'Le nombre le plus populaire, celui qui apparaît le plus souvent. Parfois il n’y en a pas, parfois il y en a deux.',
+    remRange: 'À quel point les nombres sont dispersés : le plus grand moins le plus petit.',
+    progress: 'Progression', numbers: 'Nombres', level: 'Niveau', howMany: 'Nombre d’exercices',
+    easy: 'Facile', medium: 'Moyen', hard: 'Difficile',
+    easyNote: { same: '5 à 7 petits nombres, un mode évident, des problèmes simples', mix: '5 à 7 petits nombres, {mode} facile à trouver, des problèmes simples' }, mediumNote: { same: '5 à 9 nombres, parfois un nombre pair de valeurs, cas particuliers du mode, problèmes', mix: '5 à 9 nombres, parfois un nombre pair de valeurs, cas particuliers pour {mode}, problèmes' }, hardNote: '8 à 10 grands nombres, égalités ou séries sans {mode}, problèmes',
+    minutes: { other: 'Environ {a} à {n} minutes.' },
+    start: 'Commencer', check: 'Vérifier', show: 'Voir la solution', next: 'Suivant', goOn: 'Suivant', finish: 'Terminer',
+    taskOf: 'Exercice {i} sur {n}',
+    tagWarm: 'Échauffement', tagEven: 'Nombre pair de valeurs', tagNone: 'Aucun nombre répété', tagStory: 'Problème', tagMore: 'Plus de nombres',
+    tagTwo: { same: 'Deux modes', mix: 'Deux valeurs pour {mode}' }, tagHard: 'Défi', tagBig: 'Une grande série', tagTen: 'Dix nombres', tagNoneTen: 'Pas de {mode}, dix nombres',
+    find: { same: 'Trouve la moyenne, la médiane, le mode et l’étendue', mix: 'Trouve : {mean}, {median}, {mode} et {range}' },
+    askMoney: 'Écris seulement le nombre, sans {sign}. Exemple : {ex}', askMin: 'Donne tes réponses en minutes.', askPoints: 'Donne tes réponses en points.',
+    modeHint: 's’il y en a deux, écris les deux : {ex}', noMode: 'Pas de {mode}',
+    right: 'Juste', wrong: 'Pas encore', enterFirst: 'Écris d’abord tes réponses.', allFirst: 'Les quatre réponses sont justes. Bravo !', allRight: 'Les quatre réponses sont justes.', think: 'Certaines réponses sont à revoir.',
+    hintMedian: '{Median} : as-tu d’abord rangé les nombres dans l’ordre ?',
+    hintMode: '{Mode} : trouve le nombre qui apparaît le plus souvent. Si chaque nombre n’apparaît qu’une fois, coche « {noMode} ».',
+    hintMean: '{Mean} : vérifie la somme, puis divise-la par le nombre de valeurs.', hintRange: '{Range} : le plus grand moins le plus petit.',
+    solution: 'Solution', step1: '1. Range les nombres dans l’ordre.',
+    solMean: 'Somme : {expr}. Si les {n} nombres étaient tous égaux, chacun vaudrait {div} = {ans}.',
+    solOdd: 'Il y a {n} nombres : {n} est impair. Un nombre se trouve donc exactement au milieu : le {k}. C’est {ans}. Il y a {h} nombres de chaque côté.',
+    solEven: 'Il y a {n} nombres : {n} est pair. Il y en a donc deux au milieu : {two}. Il n’y a pas de nombre central unique, donc on prend la valeur située juste entre les deux : {div} = {ans}.',
+    solNone: 'Chaque nombre n’apparaît qu’une fois, donc aucun n’est plus fréquent que les autres. {noMode}.',
+    solOne: { other: 'Le nombre {v} apparaît {n} fois, plus souvent que les autres. {Mode} = {ans}.' },
+    solTwo: { other: 'Les nombres {two} apparaissent {n} fois chacun, et aucun n’apparaît plus souvent. Il y a égalité, donc deux valeurs : {ans}.' },
+    solRange: 'Le plus grand moins le plus petit : {div} = {ans}. Cela montre à quel point les nombres sont dispersés.',
+    done: 'Terminé', finalText: 'exercices avec les quatre réponses justes du premier coup.', byTopic: 'Erreurs par notion',
+    sumChecks: 'Vérifications : {a}, réponses fausses : {e}.', sumShown: 'Solutions affichées : {n}.', sumWorst: 'Le plus d’erreurs : {list}.', sumClean: 'Aucune erreur.',
+    byTask: 'Par exercice', result: 'Résultat', pillFirst: 'Du premier coup', pillTries: 'Essais : {n}', pillShown: 'Solution affichée',
+    again: 'Même niveau, nouveaux nombres', change: 'Changer le niveau ou le nombre d’exercices', version: 'Version {n}',
+
+    settings: 'Réglages', pickLang: 'Choisis tes langues', taskLang: 'Langue des exercices', taskNote: 'Énoncés, vocabulaire et écriture des nombres', uiLang: 'Langue de l’appli', uiNote: 'Boutons, indices et explications',
+    close: 'OK', back: 'Retour', later: 'Plus tard', install: 'Installer', installRow: 'Ajouter à l’écran', installed: 'Déjà installée',
+    instTitle: 'Ajoute Averages à ton écran', instWhy: 'L’appli s’ouvrira d’un seul geste, même sans Internet.',
+    instInApp: 'Cette page est ouverte dans une autre application. On ne peut pas l’installer d’ici.', inApp1: 'Ouvre le menu [dots] et choisis « Ouvrir dans le navigateur » ou « Ouvrir dans Safari ». Le nom dépend de l’application.', inApp2: 'Ou copie le lien et colle-le dans ton navigateur.', copy: 'Copier le lien', copied: 'Copié', inApp3: 'L’appli te dira ensuite quoi faire.',
+    openSafari: 'Ouvre cette page dans Safari.', openChrome: 'Ouvre cette page dans Chrome.', openChromeEdge: 'Ouvre cette page dans Chrome ou Edge.',
+    ios1: 'Touche [dots], puis <b>Partager</b> [share]. Si tu vois déjà [share], touche-le.', ios2: 'Fais défiler la liste et touche <b>Sur l’écran d’accueil</b> [plus].', ios3: 'Active <b>Ouvrir comme app web</b> et touche <b>Ajouter</b>.',
+    ipad1: 'Touche [share] en haut de l’écran, puis <b>En voir plus</b>.', ipad2: 'Touche <b>Sur l’écran d’accueil</b> [plus].',
+    and1: 'Touche [dotsv] à droite de la barre d’adresse.', and2: 'Touche <b>Installer et créer un raccourci</b>, puis <b>Installer</b>.', and3: 'Suis les instructions à l’écran.',
+    chr1: 'Clique sur [dotsv] en haut à droite.', chr2: 'Choisis <b>Caster, enregistrer et partager</b>, puis <b>Installer la page en tant qu’appli</b>.',
+    edg1: 'Clique sur [dots] <b>Paramètres et plus encore</b> dans le coin supérieur.', edg2: 'Choisis <b>Autres outils</b>, puis <b>Apps</b>, puis <b>Installez ce site en tant qu’application</b>.',
+    mac1: 'Dans la barre des menus, choisis <b>Fichier</b>, puis <b>Ajouter au Dock</b>.', mac2: 'Clique sur <b>Ajouter</b>.', macNote: 'Il faut macOS Sonoma 14 ou une version plus récente.'
+  });
+
+  L.add('es', {
+    't.heads': 'Media|Mediana|Moda|Rango', // подписи столбцов: коротко, в тесной таблице
+    't.mean': 'media', 't.meanShort': 'media', 't.median': 'mediana', 't.mode': 'moda', 't.range': 'rango', 't.sum': 'suma',
+    't.prices': 'Precios en €:', 't.sums': 'Cantidades en €:',
+    't.min': { other: '{v} min' }, 't.points': { one: '{v} punto', other: '{v} puntos' },
+    't.homework': 'Lucía ha apuntado cuántos minutos ha dedicado cada día a los deberes.',
+    't.swim': 'Un nadador ha apuntado cuántos minutos ha entrenado cada día.',
+    't.test': 'Una clase ha hecho un examen de matemáticas. Estas son las puntuaciones (sobre 100).',
+    't.a1': 'Unos amigos han comparado el precio de una entrada en distintos cines.', 't.a2': 'Hugo ha comparado el precio del mismo juego de mesa en distintas tiendas.', 't.a3': 'Unos alumnos han contado cuánta paga reciben a la semana.',
+    't.b1': 'Martina ha comparado el precio del mismo libro en distintas tiendas.', 't.b2': 'Unos amigos han comparado el precio de la comida en distintas cafeterías.',
+    't.small': 'Martina ha comparado el precio del mismo libro en distintas tiendas.', 't.mid': 'Hugo ha comparado el precio de una mochila en distintas tiendas.', 't.large': 'Daniel ha comparado el precio de una bicicleta en distintas tiendas.',
+
+    splashTap: 'Toca para empezar', splashLoading: 'Averages: cargando',
+    subStart: 'Elige un nivel y el número de ejercicios.', subRun: 'Ejercicios: {n} · Nivel: {level}. Cada uno es un poco más difícil que el anterior.',
+    remind: 'Recuerda',
+    remMean: 'El reparto justo. Si a todos les tocara lo mismo, ¿cuánto recibiría cada uno? Suma todos los números y divide el resultado entre la cantidad de números que hay.',
+    remMedian: 'El centro. Ordena los números de menor a mayor y mira qué queda en el centro.',
+    remMode: 'El número más popular, el que más se repite. A veces no hay ninguno y a veces hay dos.',
+    remRange: 'Lo dispersos que están los números: el mayor menos el menor.',
+    progress: 'Progreso', numbers: 'Números', level: 'Nivel', howMany: 'Número de ejercicios',
+    easy: 'Fácil', medium: 'Medio', hard: 'Difícil',
+    easyNote: '5–7 números pequeños, {mode} fácil de ver, problemas sencillos', mediumNote: { same: '5–9 números, a veces una cantidad par, casos especiales de la moda, problemas', mix: '5–9 números, a veces una cantidad par, casos especiales de {mode}, problemas' }, hardNote: '8–10 números grandes, empates y series sin {mode}, problemas',
+    minutes: { other: 'Unos {a}–{n} minutos.' },
+    start: 'Empezar', check: 'Comprobar', show: 'Ver la solución', next: 'Siguiente', goOn: 'Siguiente', finish: 'Terminar',
+    taskOf: 'Ejercicio {i} de {n}',
+    tagWarm: 'Calentamiento', tagEven: 'Cantidad par de números', tagNone: 'Ningún número se repite', tagStory: 'Problema', tagMore: 'Más números',
+    tagTwo: { same: 'Dos modas', mix: 'Dos valores de {mode}' }, tagHard: 'Reto', tagBig: 'Una serie grande', tagTen: 'Diez números', tagNoneTen: 'Sin {mode}, diez números',
+    find: { same: 'Calcula la media, la mediana, la moda y el rango', mix: 'Calcula: {mean}, {median}, {mode} y {range}' },
+    askMoney: 'Escribe solo el número, sin {sign}. Ejemplo: {ex}', askMin: 'Da las respuestas en minutos.', askPoints: 'Da las respuestas en puntos.',
+    modeHint: { same: 'si hay dos, escribe las dos: {ex}', mix: 'si hay dos, escribe los dos: {ex}' }, noMode: 'No hay {mode}',
+    right: 'Correcto', wrong: 'Todavía no', enterFirst: 'Escribe primero tus respuestas.', allFirst: 'Las cuatro respuestas son correctas. ¡Genial!', allRight: 'Las cuatro respuestas son correctas.', think: 'Repasa algunas de tus respuestas.',
+    hintMedian: '{Median}: ¿has ordenado primero los números?',
+    hintMode: '{Mode}: busca el número que más se repite. Si cada número aparece una sola vez, marca «{noMode}».',
+    hintMean: '{Mean}: revisa la suma y luego divídela entre la cantidad de números.', hintRange: '{Range}: el mayor menos el menor.',
+    solution: 'Solución', step1: '1. Ordena los números.',
+    solMean: 'Suma: {expr}. Si los {n} números fueran iguales, cada uno valdría {div} = {ans}.',
+    solOdd: 'Hay {n} números, una cantidad impar, así que uno queda justo en el centro: el {k}. Es {ans}. A cada lado hay {h} números.',
+    solEven: 'Hay {n} números, una cantidad par, así que en el centro quedan dos: {two}. Como no hay un único número central, tomamos el punto que está justo entre los dos: {div} = {ans}.',
+    solNone: 'Cada número aparece una sola vez, así que ninguno es el más repetido. {noMode}.',
+    solOne: { other: 'El número {v} aparece {n} veces, más que los demás. {Mode} = {ans}.' },
+    solTwo: { other: 'Los números {two} aparecen {n} veces cada uno, y ninguno aparece más. Hay empate, así que hay dos valores: {ans}.' },
+    solRange: 'El mayor menos el menor: {div} = {ans}. Esto muestra lo dispersos que están los números.',
+    done: 'Terminado', finalText: 'ejercicios con las cuatro respuestas correctas a la primera.', byTopic: 'Errores por tema',
+    sumChecks: 'Comprobaciones: {a}, respuestas incorrectas: {e}.', sumShown: 'Soluciones vistas: {n}.', sumWorst: 'Más errores en: {list}.', sumClean: 'Sin errores.',
+    byTask: 'Por ejercicio', result: 'Resultado', pillFirst: 'A la primera', pillTries: 'Intentos: {n}', pillShown: 'Solución vista',
+    again: 'Mismo nivel, números nuevos', change: 'Cambiar el nivel o la cantidad', version: 'Versión {n}',
+
+    settings: 'Ajustes', pickLang: 'Elige tus idiomas', taskLang: 'Idioma de los ejercicios', taskNote: 'Problemas, términos y forma de escribir los números', uiLang: 'Idioma de la aplicación', uiNote: 'Botones, pistas y explicaciones',
+    close: 'Listo', back: 'Atrás', later: 'Más tarde', install: 'Instalar', installRow: 'Añadir a la pantalla', installed: 'Ya está instalada',
+    instTitle: 'Añade Averages a tu pantalla', instWhy: 'Se abrirá con un toque, incluso sin internet.',
+    instInApp: 'Esta página está abierta dentro de otra aplicación y desde aquí no se puede instalar.', inApp1: 'Abre el menú [dots] y elige «Abrir en el navegador» o «Abrir en Safari». El nombre depende de la aplicación.', inApp2: 'O copia el enlace y pégalo en el navegador.', copy: 'Copiar enlace', copied: 'Copiado', inApp3: 'Después, la aplicación te dirá qué hacer.',
+    openSafari: 'Abre esta página en Safari.', openChrome: 'Abre esta página en Chrome.', openChromeEdge: 'Abre esta página en Chrome o Edge.',
+    ios1: 'Toca [dots] y luego <b>Compartir</b> [share]. Si ya ves [share], tócalo.', ios2: 'Baja por la lista y toca <b>Añadir a pantalla de inicio</b> [plus].', ios3: 'Activa <b>Abrir como app web</b> y toca <b>Añadir</b>.',
+    ipad1: 'Toca [share] en la parte superior y luego <b>Ver más</b>.', ipad2: 'Toca <b>Añadir a pantalla de inicio</b> [plus].',
+    and1: 'Toca [dotsv] a la derecha de la barra de direcciones.', and2: 'Toca <b>Instalar y crear acceso directo</b> y luego <b>Instalar</b>.', and3: 'Sigue las instrucciones de la pantalla.',
+    chr1: 'Haz clic en [dotsv] arriba a la derecha.', chr2: 'Elige <b>Enviar, guardar y compartir</b> y luego <b>Instalar página como aplicación…</b>',
+    edg1: 'Haz clic en [dots] <b>Configuración y más</b> en la esquina superior.', edg2: 'Elige <b>Más herramientas</b>, luego <b>Aplicaciones</b> y luego <b>Instala este sitio como una aplicación</b>.',
+    mac1: 'En la barra de menús, elige <b>Archivo</b> y luego <b>Añadir al Dock</b>.', mac2: 'Haz clic en <b>Añadir</b>.', macNote: 'Necesitas macOS Sonoma 14 o posterior.'
+  });
+
+  L.add('zh', {
+    't.heads': '平均数|中位数|众数|极差', // подписи столбцов: коротко, в тесной таблице
+    't.mean': '平均数', 't.meanShort': '平均数', 't.median': '中位数', 't.mode': '众数', 't.range': '极差', 't.sum': '总和',
+    't.prices': '价格（元）：', 't.sums': '金额（元）：',
+    't.min': { other: '{v} 分钟' }, 't.points': { other: '{v} 分' },
+    't.homework': '小红记录了自己每天写作业用了多少分钟。',
+    't.swim': '一名游泳运动员记录了自己每天训练多少分钟。',
+    't.test': '一个班进行了数学测验，下面是同学们的得分（满分 100 分）。',
+    't.a1': '小明比较了同一本课外书在不同书店的价格。', 't.a2': '几个朋友比较了不同店里一份套餐的价格。', 't.a3': '几名同学说了自己每周有多少零花钱。',
+    't.b1': '小丽比较了同一种笔记本在不同商店的价格。', 't.b2': '几个朋友比较了不同店里一杯奶茶的价格。',
+    't.small': '小丽比较了同一种笔记本在不同商店的价格。', 't.mid': '小明比较了不同影院一张电影票的价格。', 't.large': '小刚比较了同一款运动鞋在不同商店的价格。',
+
+    splashTap: '轻触屏幕开始', splashLoading: 'Averages 正在加载',
+    subStart: '请选择难度和题目数量。', subRun: '题数：{n} · 难度：{level}。题目会一道比一道难一点。',
+    remind: '概念提示',
+    remMean: '平均分。如果每个人分到的一样多，每人能得到多少？把所有的数加起来，再除以数的个数。',
+    remMedian: '正中间。把这些数从小到大排列，看看正中间是什么。',
+    remMode: '出现次数最多的数。有时没有，有时有两个。',
+    remRange: '这些数有多分散：最大的数减去最小的数。',
+    progress: '进度', numbers: '数据', level: '难度', howMany: '题目数量',
+    easy: '简单', medium: '中等', hard: '困难',
+    easyNote: '5～7 个较小的数，{mode}很明显，简单的应用题', mediumNote: '5～9 个数，个数可能是偶数，{mode}的特殊情况，应用题', hardNote: '8～10 个较大的数，有并列或没有{mode}的情况，应用题',
+    minutes: { other: '大约需要 {a}～{n} 分钟。' },
+    start: '开始', check: '检查答案', show: '查看解答', next: '下一题', goOn: '下一步', finish: '完成',
+    taskOf: '第 {i} 题，共 {n} 题',
+    tagWarm: '热身', tagEven: '共偶数个数据', tagNone: '没有重复的数', tagStory: '应用题', tagMore: '更多的数',
+    tagTwo: '两个{mode}', tagHard: '挑战', tagBig: '数据较多', tagTen: '十个数', tagNoneTen: '没有{mode}，十个数',
+    find: '求{mean}、{median}、{mode}和{range}',
+    askMoney: '只填数字，不用写 {sign}。例如：{ex}', askMin: '答案以分钟为单位。', askPoints: '答案以分为单位。',
+    modeHint: '如果有两个，都写上：{ex}', noMode: '没有{mode}',
+    right: '正确', wrong: '还不对', enterFirst: '请先填写答案。', allFirst: '四个答案全对，太棒了！', allRight: '四个答案全对。', think: '有些答案还需要再想一想。',
+    hintMedian: '{Median}：你先把这些数按顺序排好了吗？',
+    hintMode: '{Mode}：找出出现次数最多的数。如果每个数都只出现一次，请勾选“{noMode}”。',
+    hintMean: '{Mean}：先检查总和，再除以数的个数。', hintRange: '{Range}：最大的数减去最小的数。',
+    solution: '解答', step1: '1. 把这些数按从小到大的顺序排列。',
+    solMean: '总和：{expr}。如果这 {n} 个数都一样大，每个数就是 {div} = {ans}。',
+    solOdd: '一共有 {n} 个数，是奇数个，所以正中间只有一个数：第 {k} 个。它是 {ans}，左右两边各有 {h} 个数。',
+    solEven: '一共有 {n} 个数，是偶数个，所以正中间有两个数：{two}。正中间不是单独一个数，所以取这两个数正中间的值：{div} = {ans}。',
+    solNone: '每个数都只出现一次，所以没有出现次数最多的数。{noMode}。',
+    solOne: { other: '{v} 出现了 {n} 次，比其他数都多。{Mode} = {ans}。' },
+    solTwo: { other: '{two} 各出现了 {n} 次，没有哪个数比它们出现得更多。次数并列，所以有两个值：{ans}。' },
+    solRange: '最大的数减去最小的数：{div} = {ans}。它表示这些数有多分散。',
+    done: '完成', finalText: '道题四个答案一次全对。', byTopic: '各知识点错误数',
+    sumChecks: '共检查 {a} 次，答错 {e} 个。', sumShown: '看过解答的题：{n}。', sumWorst: '错得最多的是：{list}。', sumClean: '没有错误。',
+    byTask: '各题情况', result: '结果', pillFirst: '一次答对', pillTries: '尝试次数：{n}', pillShown: '看了解答',
+    again: '相同难度，换一组数', change: '更改难度或题数', version: '版本 {n}',
+
+    settings: '设置', pickLang: '选择语言', taskLang: '题目语言', taskNote: '题目、术语和数字写法', uiLang: '界面语言', uiNote: '按钮、提示和讲解',
+    close: '完成', back: '返回', later: '以后再说', install: '安装', installRow: '添加到屏幕', installed: '已安装',
+    instTitle: '把 Averages 添加到屏幕', instWhy: '以后点一下就能打开，没有网络也能用。',
+    instInApp: '这个页面是在另一个应用里打开的，在这里无法安装。', inApp1: '打开 [dots] 菜单，选择“在浏览器中打开”或“在 Safari 中打开”。不同应用的名称可能不一样。', inApp2: '也可以复制链接，粘贴到浏览器里打开。', copy: '复制链接', copied: '已复制', inApp3: '接下来按照应用的提示操作就可以了。',
+    openSafari: '请用 Safari 浏览器打开这个页面。', openChrome: '请用 Chrome 打开这个页面。', openChromeEdge: '请用 Chrome 或 Edge 打开这个页面。',
+    ios1: '轻点 [dots]，然后轻点<b>共享</b> [share]。如果已经看到 [share]，直接轻点它。', ios2: '向下滚动列表，轻点<b>添加到主屏幕</b> [plus]。', ios3: '打开<b>作为网页 App 打开</b>，然后轻点<b>添加</b>。',
+    ipad1: '轻点屏幕顶部的 [share]，然后轻点<b>查看更多</b>。', ipad2: '轻点<b>添加到主屏幕</b> [plus]。',
+    and1: '点按地址栏右侧的 [dotsv]。', and2: '点按<b>安装并创建快捷方式</b>，然后点按<b>安装</b>。', and3: '按照屏幕上的说明操作。',
+    chr1: '点击右上角的 [dotsv]。', chr2: '选择<b>投放、保存和分享</b>，然后选择<b>将网页安装为应用…</b>',
+    edg1: '点击顶部角落的 [dots] <b>设置和更多</b>。', edg2: '依次选择<b>更多工具</b>、<b>应用程序</b>、<b>将此站点安装为应用</b>。',
+    mac1: '在菜单栏中选取<b>文件</b>，然后选取<b>添加到程序坞</b>。', mac2: '点按<b>添加</b>。', macNote: '需要 macOS Sonoma 14 或更高版本。'
+  });
+})(window.L10N);
+</script>
+<script>
+// ===================== Языки на этом устройстве и первый запуск =====================
+// Ключи хранилища — из адреса приложения, как в шаблоне (APP_KEY): langTask, langUi, setup ('new' → 'done').
+window.LANG = (function (L) {
+  'use strict';
+  var KEY = 'app-' + location.pathname.replace(/[^a-z0-9]+/gi, '-') + ':';
+  function get(k) { try { var v = localStorage.getItem(KEY + k); return v === null ? null : JSON.parse(v); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* нет хранилища */ } }
+  var dev = L.detect(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+  var setup = get('setup');
+  if (setup === null) {
+    // Версии до 7 хранили только номер прошлой сцены заставки (mmmr-splash). Есть он или страница открылась после
+    // фонового обновления — человек уже занимался: экранов первого запуска нет, интерфейс русский, задания English (UK).
+    // Проверяем до заставки: она сама запишет этот ключ.
+    var old = null;
+    try { old = localStorage.getItem('mmmr-splash'); } catch (e) { /* нет хранилища */ }
+    if (old !== null || window.appUpdated) { setup = 'done'; set('langUi', 'ru'); set('langTask', 'en-GB'); } else setup = 'new';
+    set('setup', setup);
+  }
+  var S = {
+    device: dev, first: setup !== 'done',
+    ui: L.has(get('langUi')) ? get('langUi') : dev,
+    task: L.has(get('langTask')) ? get('langTask') : dev,
+    choose: function (which, id) { S[which] = id; if (!S.first) S.save(); S.mark(); },
+    save: function () { set('langUi', S.ui); set('langTask', S.task); },
+    done: function () { S.first = false; S.save(); set('setup', 'done'); },
+    mark: function () { document.documentElement.lang = L.html(S.ui); }
+  };
+  S.mark();
+  return S;
+})(window.L10N);
+// Браузер умеет ставить приложение сам (Android, Chrome, Edge) — запоминаем его приглашение для кнопки «Установить».
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; window.dispatchEvent(new Event('canInstall')); });
+window.addEventListener('appinstalled', function () { window.__bip = null; window.__installed = true; window.dispatchEvent(new Event('canInstall')); });
+</script>
 <script>
 // ===================== Заставка =====================
 // Показывается при каждом запуске: держится не меньше 10 секунд от начала загрузки и пока не загрузилось всё
@@ -286,6 +874,14 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   // после фонового обновления человек возвращается туда, где был, — без заставки
   if (window.appUpdated) { el.remove(); return; }
   document.documentElement.classList.add('sp-on');
+  // слова и знак деления в сценах — языка заданий, «Коснитесь…» — языка интерфейса
+  var L = window.L10N, LANG = window.LANG, DIV = L.rules[LANG.task].div;
+  var W = function (k) { return L.word(LANG.task, 't.' + k); };
+  el.setAttribute('aria-label', L.say(LANG.ui, LANG.task, 'splashLoading'));
+  document.getElementById('spHint').textContent = L.say(LANG.ui, LANG.task, 'splashTap');
+  var subT = document.getElementById('spSub');
+  subT.lang = L.html(LANG.task);
+  subT.textContent = L.cap([W('meanShort'), W('median'), W('mode'), W('range')].join(LANG.task === 'zh' ? '、' : ', '));
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var now = function () { return window.performance && performance.now ? performance.now() : Date.now() - t0; };
   var t0 = Date.now();
@@ -317,7 +913,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       S.pair(d[0], d[4], 74, 0.9, 1.0); S.dim([d[0], d[4]], 1.9);
       S.pair(d[1], d[3], 42, 2.4, 0.9); S.dim([d[1], d[3]], 3.3);
       S.tint(d[2], 'c1', 3.7);
-      var r = S.rows([{ y: 238, label: 'median', toks: [['5', 'n c1']] }]);
+      var r = S.rows([{ y: 238, label: W('median'), toks: [['5', 'n c1']] }]);
       S.arrow(S.pt(d[2], 'b'), S.pt(r[0].toks[0], 't'), 22, 'c1', 4.1, 0.8);
       S.showRow(r[0], 5.0, 0.3);
       return 5.6;
@@ -328,8 +924,8 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       S.pair(d[1], d[4], 40, 2.3, 0.9); S.dim([d[1], d[4]], 3.2);
       S.tint(d[2], 'c1', 3.5); S.tint(d[3], 'c2', 3.6);
       var r = S.rows([
-        { y: 206, label: 'median', toks: [['(', 'o'], ['6', 'n c1'], ['+', 'o'], ['8', 'n c2'], [')', 'o'], ['÷', 'o'], ['2', 'n']] },
-        { y: 266, toks: [['14', 'n'], ['÷', 'o'], ['2', 'n']] },
+        { y: 206, label: W('median'), toks: [['(', 'o'], ['6', 'n c1'], ['+', 'o'], ['8', 'n c2'], [')', 'o'], [DIV, 'o'], ['2', 'n']] },
+        { y: 266, toks: [['14', 'n'], [DIV, 'o'], ['2', 'n']] },
         { y: 326, toks: [['7', 'n c3']] }]);
       S.arrow(S.pt(d[2], 'b'), S.pt(r[0].toks[1], 't'), 20, 'c1', 3.9, 0.7);
       S.arrow(S.pt(d[3], 'b'), S.pt(r[0].toks[3], 't'), 20, 'c2', 4.4, 0.7);
@@ -341,9 +937,9 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     { name: 'mean', h: 352, run: function (S) { // 4 8 6 2: сумма 20, чисел 4 → 20 ÷ 4 = 5
       var d = S.cells([4, 8, 6, 2], 66, 96, 0.2);
       var r = S.rows([
-        { y: 172, label: 'sum', lc: 'c1', toks: [['4', 'n c1'], ['+', 'o'], ['8', 'n c1'], ['+', 'o'], ['6', 'n c1'], ['+', 'o'], ['2', 'n c1']] },
+        { y: 172, label: W('sum'), lc: 'c1', toks: [['4', 'n c1'], ['+', 'o'], ['8', 'n c1'], ['+', 'o'], ['6', 'n c1'], ['+', 'o'], ['2', 'n c1']] },
         { y: 230, toks: [['20', 'n c1']] },
-        { y: 290, label: 'mean', toks: [['20', 'n c1'], ['÷', 'o'], ['4', 'n c2']] },
+        { y: 290, label: W('meanShort'), toks: [['20', 'n c1'], [DIV, 'o'], ['4', 'n c2']] },
         { y: 348, toks: [['5', 'n c3']] }]);
       // сумма: числа одно за другим спускаются в строку, между ними появляются плюсы
       S.showLabel(r[0], 0.9);
@@ -373,7 +969,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       });
       S.tint(v[0], 'c1', 5.5);
       S.stroke('M' + (vx(0) - 30) + ' 124 h60 a8 8 0 0 1 8 8 v92 a8 8 0 0 1 -8 8 h-60 a8 8 0 0 1 -8 -8 v-92 a8 8 0 0 1 8 -8 Z', 'c1', 5.5, 0.9);
-      var r = S.rows([{ y: 296, label: 'mode', toks: [['2', 'n c1']] }]);
+      var r = S.rows([{ y: 296, label: W('mode'), toks: [['2', 'n c1']] }]);
       S.showRow(r[0], 6.4, 0.3);
       return 7.0;
     } },
@@ -382,7 +978,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       S.tint(d[2], 'c1', 1.0); S.show(S.text(d[2].x, 46, 'max', 's c1'), 1.1);
       S.tint(d[4], 'c2', 1.7); S.show(S.text(d[4].x, 46, 'min', 's c2'), 1.8);
       var r = S.rows([
-        { y: 190, label: 'range', toks: [['max', 'w c1'], ['−', 'o'], ['min', 'w c2']] },
+        { y: 190, label: W('range'), toks: [['max', 'w c1'], ['−', 'o'], ['min', 'w c2']] },
         { y: 250, toks: [['19', 'n c1'], ['−', 'o'], ['3', 'n c2']] },
         { y: 310, toks: [['16', 'n c3']] }]);
       S.showLabel(r[0], 2.4);
@@ -565,41 +1161,41 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   var settings = { level: 'medium', count: 10 };
 
   var LEVELS = {
-    easy: { label: 'Лёгкий', note: '5–7 небольших чисел, понятный mode, простые сюжетные задачи', plan: [
-      { n: 5, lo: 1,  hi: 9,  kind: 'uni',  half: false, tag: 'Разминка' },
-      { n: 5, lo: 2,  hi: 12, kind: 'uni',  half: false, tag: 'Разминка' },
-      { n: 5, lo: 3,  hi: 15, kind: 'uni',  half: false, tag: 'Разминка' },
-      { n: 6, lo: 2,  hi: 15, kind: 'uni',  half: true,  tag: 'Чётное количество чисел' },
-      { n: 5, lo: 3,  hi: 15, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
-      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
-      { n: 7, lo: 1,  hi: 15, kind: 'uni',  half: false, tag: 'Больше чисел' },
-      { n: 6, lo: 3,  hi: 20, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 6, lo: 2,  hi: 9,  kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
-      { n: 7, lo: 10, hi: 40, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'min' }
+    easy: { plan: [
+      { n: 5, lo: 1,  hi: 9,  kind: 'uni',  half: false, tag: 'tagWarm' },
+      { n: 5, lo: 2,  hi: 12, kind: 'uni',  half: false, tag: 'tagWarm' },
+      { n: 5, lo: 3,  hi: 15, kind: 'uni',  half: false, tag: 'tagWarm' },
+      { n: 6, lo: 2,  hi: 15, kind: 'uni',  half: true,  tag: 'tagEven' },
+      { n: 5, lo: 3,  hi: 15, kind: 'none', half: false, tag: 'tagNone' },
+      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'tagStory', ctx: 'a' },
+      { n: 7, lo: 1,  hi: 15, kind: 'uni',  half: false, tag: 'tagMore' },
+      { n: 6, lo: 3,  hi: 20, kind: 'bi',   half: true,  tag: 'tagTwo' },
+      { n: 6, lo: 2,  hi: 9,  kind: 'uni',  half: true,  tag: 'tagStory', ctx: 'b' },
+      { n: 7, lo: 10, hi: 40, kind: 'uni',  half: false, tag: 'tagStory', ctx: 'min' }
     ] },
-    medium: { label: 'Средний', note: '5–9 чисел, чётное количество, особые случаи mode, сюжетные задачи', plan: [
-      { n: 5, lo: 2,  hi: 12, kind: 'uni',  half: false, tag: 'Разминка' },
-      { n: 5, lo: 3,  hi: 20, kind: 'uni',  half: false, tag: 'Разминка' },
-      { n: 7, lo: 1,  hi: 20, kind: 'uni',  half: false, tag: 'Больше чисел' },
-      { n: 6, lo: 2,  hi: 18, kind: 'uni',  half: true,  tag: 'Чётное количество чисел' },
-      { n: 7, lo: 5,  hi: 30, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
-      { n: 8, lo: 1,  hi: 15, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
-      { n: 7, lo: 2,  hi: 9,  kind: 'none', half: false, tag: 'Сюжетная задача', ctx: 'rub' },
-      { n: 8, lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'min' },
-      { n: 9, lo: 55, hi: 98, kind: 'bi',   half: false, tag: 'Вызов', ctx: 'score' }
+    medium: { plan: [
+      { n: 5, lo: 2,  hi: 12, kind: 'uni',  half: false, tag: 'tagWarm' },
+      { n: 5, lo: 3,  hi: 20, kind: 'uni',  half: false, tag: 'tagWarm' },
+      { n: 7, lo: 1,  hi: 20, kind: 'uni',  half: false, tag: 'tagMore' },
+      { n: 6, lo: 2,  hi: 18, kind: 'uni',  half: true,  tag: 'tagEven' },
+      { n: 7, lo: 5,  hi: 30, kind: 'none', half: false, tag: 'tagNone' },
+      { n: 8, lo: 1,  hi: 15, kind: 'bi',   half: true,  tag: 'tagTwo' },
+      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'tagStory', ctx: 'a' },
+      { n: 7, lo: 2,  hi: 9,  kind: 'none', half: false, tag: 'tagStory', ctx: 'b' },
+      { n: 8, lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'tagStory', ctx: 'min' },
+      { n: 9, lo: 55, hi: 98, kind: 'bi',   half: false, tag: 'tagHard', ctx: 'score' }
     ] },
-    hard: { label: 'Сложный', note: '8–10 больших чисел, ничьи и наборы без mode, сюжетные задачи', plan: [
-      { n: 8,  lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'Большой набор' },
-      { n: 9,  lo: 1,  hi: 30, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
-      { n: 8,  lo: 5,  hi: 40, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 9,  lo: 4,  hi: 12, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'rp' },
-      { n: 10, lo: 20, hi: 99, kind: 'uni',  half: true,  tag: 'Десять чисел' },
-      { n: 8,  lo: 2,  hi: 9,  kind: 'bi',   half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
-      { n: 10, lo: 10, hi: 80, kind: 'none', half: true,  tag: 'Нет mode, десять чисел' },
-      { n: 9,  lo: 40, hi: 99, kind: 'bi',   half: false, tag: 'Сюжетная задача', ctx: 'score' },
-      { n: 10, lo: 10, hi: 90, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'min' },
-      { n: 10, lo: 4,  hi: 12, kind: 'bi',   half: true,  tag: 'Вызов', ctx: 'rp' }
+    hard: { plan: [
+      { n: 8,  lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'tagBig' },
+      { n: 9,  lo: 1,  hi: 30, kind: 'none', half: false, tag: 'tagNone' },
+      { n: 8,  lo: 5,  hi: 40, kind: 'bi',   half: true,  tag: 'tagTwo' },
+      { n: 9,  lo: 4,  hi: 12, kind: 'uni',  half: false, tag: 'tagStory', ctx: 'a' },
+      { n: 10, lo: 20, hi: 99, kind: 'uni',  half: true,  tag: 'tagTen' },
+      { n: 8,  lo: 2,  hi: 9,  kind: 'bi',   half: true,  tag: 'tagStory', ctx: 'b' },
+      { n: 10, lo: 10, hi: 80, kind: 'none', half: true,  tag: 'tagNoneTen' },
+      { n: 9,  lo: 40, hi: 99, kind: 'bi',   half: false, tag: 'tagStory', ctx: 'score' },
+      { n: 10, lo: 10, hi: 90, kind: 'uni',  half: true,  tag: 'tagStory', ctx: 'min' },
+      { n: 10, lo: 4,  hi: 12, kind: 'bi',   half: true,  tag: 'tagHard', ctx: 'a' }
     ] }
   };
 
@@ -610,27 +1206,15 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     return out;
   }
 
-  // Цена в задаче = основа × scale + add (основа — числа из плана выше). Решение Максима от 24.12.2026: цены правдоподобные,
-  // шаг круглый, ответы — как раньше, целые. Rp: 4–12 × 5 000 = 20 000–60 000; тетрадь: 2–9 × 10 = 20–90 ₽;
-  // обед: 100 + 2–9 × 20 = 140–280 ₽. ex — пример ввода, записан так же, как числа в задании.
-  var CONTEXTS = {
-    rp: [
-      { text: 'Ученики сравнили цену одной порции наси горенг в разных кафе на Бали.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
-      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 5000, money: true, ex: 25000, what: 'Суммы' },
-      { text: 'Турист посмотрел цену одного кофе в разных кафе в Чангу.', unit: 'Rp', scale: 5000, money: true, ex: 25000 }
-    ],
-    rub: [
-      { text: 'Лена сравнила цену тетради в разных магазинах.', unit: '₽', scale: 10, money: true, ex: 50 },
-      { text: 'Школьники сравнили цену обеда в разных столовых.', unit: '₽', scale: 20, add: 100, money: true, ex: 200 }
-    ],
-    min: [
-      { text: 'Ученица записывала, сколько минут она делала домашнее задание каждый день.', unit: 'мин', scale: 1, money: false },
-      { text: 'Пловец записывал, сколько минут он тренировался каждый день.', unit: 'мин', scale: 1, money: false }
-    ],
-    score: [
-      { text: 'Класс написал тест по математике. Вот баллы (из 100).', unit: 'баллов', forms: ['балл', 'балла', 'баллов'], ask: 'Ответы в баллах.', scale: 1, money: false }
-    ]
-  };
+  // Цена = основа × scale + add; основа — числа из плана выше: a — 4–12, b — 2–9. Для каждой валюты цены правдоподобные,
+  // шаг круглый, mean и median целые, ответы меньше 1000. key — сюжет в словаре, номер варианта у всех языков общий.
+  var MONEY = { a: {}, b: {} };
+  window.L10N.ids.forEach(function (id) {
+    var a = id === 'ru' ? 50 : id === 'zh' ? 4 : 2; // 200–600 ₽, 16–48 元, 8–24 £ $ €
+    MONEY.a[id] = [{ key: 't.a1', scale: a }, { key: 't.a2', scale: a }, { key: 't.a3', scale: a }];
+    MONEY.b[id] = id === 'ru' ? [{ key: 't.b1', scale: 10 }, { key: 't.b2', scale: 20, add: 100 }] // тетрадь 20–90 ₽, обед 140–280 ₽
+      : [{ key: 't.b1', scale: 2 }, { key: 't.b2', scale: 2 }];                                    // 4–18 £ $ € 元
+  });
 
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(0, i); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -673,16 +1257,49 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   }
 
   function buildTask(p) {
-    var base = genSet(p);
-    var ctx = p.ctx ? pick(CONTEXTS[p.ctx]) : null;
-    var scale = ctx ? ctx.scale : 1;
-    var add = ctx && ctx.add || 0;
-    var data = base.map(function (v) { return v * scale + add; });
-    return { p: p, ctx: ctx, data: data, st: stats(data), tries: 0, err: { mean: 0, median: 0, mode: 0, range: 0 }, solved: false, firstTry: false, shown: false, checked: null };
+    var base = genSet(p), ctx = null;
+    if (p.ctx === 'a' || p.ctx === 'b') {
+      var rs = MONEY[p.ctx][LANG.task], i = rnd(0, rs.length - 1), r = rs[i], add = r.add || 0;
+      base = base.map(function (v) { return v * r.scale + add; });
+      ctx = { kind: 'money', group: p.ctx, i: i, scale: r.scale, add: add, ex: 5 * r.scale + add };
+    } else if (p.ctx) ctx = { kind: p.ctx, key: p.ctx === 'min' ? pick(['t.homework', 't.swim']) : 't.test' };
+    return { p: p, ctx: ctx, data: base, st: stats(base), tries: 0, err: { mean: 0, median: 0, mode: 0, range: 0 }, solved: false, firstTry: false, shown: false, res: null, note: null };
   }
 
-  function fmt(v) { return Number(v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }); }
+  // ---------- фразы ----------
+  var L = window.L10N, LANG = window.LANG, VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+  function T(key) { return L.word(LANG.task, key); }           // слово языка заданий
+  // термины внутри фразы на другом языке: помечаем их язык (для экранного диктора и китайских шрифтов)
+  function foreign(s) { return LANG.ui === LANG.task ? s : '<span lang="' + L.html(LANG.task) + '">' + s + '</span>'; }
+  function terms(wrap) {
+    var p = {};
+    ['mean', 'median', 'mode', 'range'].forEach(function (k) { var w = T('t.' + k); p[k] = wrap(w); p[L.cap(k)] = wrap(L.cap(w)); });
+    return p;
+  }
+  function phrase(key, params, wrap) {
+    var p = terms(wrap);
+    if (params) for (var k in params) p[k] = params[k];
+    return L.say(LANG.ui, LANG.task, key, p);
+  }
+  function U(key, params) { return phrase(key, params, foreign); }                          // в разметку
+  function Up(key, params) { return phrase(key, params, function (s) { return s; }); }       // в подписи и свойства, без тегов
+  function fmt(v) { return L.num(LANG.task, v); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // ответ с единицей: £12, 35 min, 72 балла
+  function withUnit(t, v) {
+    if (!t.ctx) return fmt(v);
+    return t.ctx.kind === 'money' ? L.money(LANG.task, v) : L.count(LANG.task, v, T(t.ctx.kind === 'min' ? 't.min' : 't.points'));
+  }
+  // Сюжет. Суммы при смене языка не пересчитываются: если в новом языке у той же задачи другие цены, берём сюжет,
+  // для которого такие суммы обычны (мелкая покупка, рюкзак, велосипед).
+  function storyKey(t) {
+    var c = t.ctx;
+    if (c.kind !== 'money') return c.key;
+    var r = MONEY[c.group][LANG.task][c.i];
+    if (r.scale === c.scale && (r.add || 0) === c.add) return r.key;
+    var mx = t.st.sorted[t.st.n - 1];
+    return mx <= 30 ? 't.small' : mx <= 100 ? 't.mid' : 't.large';
+  }
 
   var tasks, cur, finished, starting = true;
   var stage = document.getElementById('stage');
@@ -733,31 +1350,43 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   }
   window.addEventListener('resize', fitModeHint);
 
+  // Постоянные части страницы: напоминание, подписи для диктора, версия.
+  function paintStatic() {
+    document.getElementById('remT').textContent = Up('remind');
+    document.getElementById('remL').innerHTML = [['mean', 'remMean'], ['median', 'remMedian'], ['mode', 'remMode'], ['range', 'remRange']].map(function (r) {
+      return '<dt lang="' + L.html(LANG.task) + '">' + L.cap(T('t.' + r[0])) + '</dt><dd>' + U(r[1]) + '</dd>';
+    }).join('');
+    progress.setAttribute('aria-label', Up('progress'));
+    document.getElementById('verLine').textContent = Up('version', { n: VERSION });
+    document.getElementById('gear').setAttribute('aria-label', Up('settings'));
+    subEl.textContent = starting ? Up('subStart') : Up('subRun', { n: TOTAL, level: Up(settings.level) });
+  }
+
   function newSet() {
     TOTAL = settings.count;
     tasks = makePlan().map(buildTask);
     cur = 0; finished = false; starting = false;
     setRun(true);
-    subEl.textContent = 'Заданий: ' + TOTAL + ' · Уровень: ' + LEVELS[settings.level].label + '. Каждое немного сложнее предыдущего.';
+    paintStatic();
     render();
   }
 
   function showStart() {
     starting = true;
     setRun(false);
-    subEl.textContent = 'Выберите уровень и количество заданий.';
+    paintStatic();
     progress.innerHTML = '';
     var h = '<section class="card" id="start">';
-    h += '<h2>Уровень</h2><div class="choices" id="lv">';
+    h += '<h2>' + U('level') + '</h2><div class="choices" id="lv">';
     ['easy', 'medium', 'hard'].forEach(function (k) {
-      h += '<button type="button" class="choice' + (settings.level === k ? ' on' : '') + '" data-v="' + k + '" aria-pressed="' + (settings.level === k) + '"><b>' + LEVELS[k].label + '</b><span>' + LEVELS[k].note + '</span></button>';
+      h += '<button type="button" class="choice' + (settings.level === k ? ' on' : '') + '" data-v="' + k + '" aria-pressed="' + (settings.level === k) + '"><b>' + U(k) + '</b><span>' + U(k + 'Note') + '</span></button>';
     });
-    h += '</div><h2>Количество заданий</h2><div class="choices counts" id="ct">';
+    h += '</div><h2>' + U('howMany') + '</h2><div class="choices counts" id="ct">';
     [5, 10, 15, 20].forEach(function (c) {
       h += '<button type="button" class="choice' + (settings.count === c ? ' on' : '') + '" data-v="' + c + '" aria-pressed="' + (settings.count === c) + '"><b>' + c + '</b></button>';
     });
-    h += '</div><p class="unit">Примерно ' + Math.round(settings.count * 1.2) + '–' + Math.round(settings.count * 1.6) + ' минут.</p>';
-    h += '<div class="actions"><button id="go">Начать</button></div></section>';
+    h += '</div><p class="unit">' + U('minutes', { a: Math.round(settings.count * 1.2), n: Math.round(settings.count * 1.6) }) + '</p>';
+    h += '<div class="actions"><button id="go">' + U('start') + '</button></div></section>';
     stage.innerHTML = h;
     function wire(id, key, conv) {
       document.querySelectorAll('#' + id + ' .choice').forEach(function (b) {
@@ -766,7 +1395,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     }
     wire('lv', 'level', String);
     wire('ct', 'count', Number);
-    document.getElementById('go').onclick = newSet;
+    document.getElementById('go').onclick = function () { newSet(); window.scrollTo({ top: 0 }); };
   }
 
   function renderProgress() {
@@ -779,31 +1408,33 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   }
 
   function unitLabel(t) {
-    if (!t.ctx) return '';
-    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: ' + fmt(t.ctx.ex) : t.ctx.ask || 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
+    if (t.ctx.kind === 'money') return U('askMoney', { sign: L.rules[LANG.task].sign, ex: fmt(t.ctx.ex) });
+    return U(t.ctx.kind === 'min' ? 'askMin' : 'askPoints');
   }
 
   function render() {
     renderProgress();
     if (finished) return renderFinal();
-    var t = tasks[cur];
-    var chips = t.data.map(function (v) { return '<span class="num">' + fmt(v) + (t.ctx && t.ctx.money ? '' : '') + '</span>'; }).join('');
+    var t = tasks[cur], tl = ' lang="' + L.html(LANG.task) + '"';
+    var chips = t.data.map(function (v) { return '<span class="num">' + fmt(v) + '</span>'; }).join('');
     var h = '<section class="card" id="card">';
-    h += '<span class="tag">Задание ' + (cur + 1) + ' из ' + TOTAL + ' · ' + esc(t.p.tag) + '</span>';
+    h += '<span class="tag">' + U('taskOf', { i: cur + 1, n: TOTAL }) + ' · ' + U(t.p.tag) + '</span>';
     if (t.ctx) {
-      h += '<p class="ctx">' + esc(t.ctx.text) + (t.ctx.money ? ' ' + (t.ctx.what || 'Цены') + ' в ' + esc(t.ctx.unit) + ':' : '') + '</p>';
+      var key = storyKey(t);
+      h += '<p class="ctx"' + tl + '>' + T(key) + (t.ctx.kind === 'money' ? (L.base(LANG.task) === 'zh' ? '' : ' ') + T(key === 't.a3' ? 't.sums' : 't.prices') : '') + '</p>';
     } else {
-      h += '<h2>Найдите mean, median, mode и range</h2>';
+      h += '<h2>' + U('find') + '</h2>';
     }
-    h += '<div class="nums" aria-label="Числа">' + chips + '</div>';
-    if (t.ctx) h += '<h2>Найдите mean, median, mode и range</h2><p class="unit">' + unitLabel(t) + '</p>';
+    h += '<div class="nums" aria-label="' + Up('numbers') + '"' + tl + '>' + chips + '</div>';
+    if (t.ctx) h += '<h2>' + U('find') + '</h2><p class="unit">' + unitLabel(t) + '</p>';
     h += '<div class="fields">';
-    h += field('mean', 'Mean') + field('median', 'Median');
-    h += '<div class="field" id="f-mode"><label for="in-mode">Mode</label><input type="text" id="in-mode" inputmode="decimal" autocomplete="off" placeholder="если два, запишите оба: 3, 7"><div class="mhint" aria-hidden="true">если два, запишите оба: 3, 7</div><label class="nomode"><input type="checkbox" id="in-nomode"> Mode нет</label><div class="msg"></div></div>';
-    h += field('range', 'Range');
+    h += field('mean') + field('median');
+    var hint = Up('modeHint', { ex: L.sepList(LANG.task, [3, 7]) });
+    h += '<div class="field" id="f-mode"><label for="in-mode"' + tl + '>' + L.cap(T('t.mode')) + '</label><input type="text" id="in-mode" inputmode="decimal" autocomplete="off" placeholder="' + esc(hint) + '"><div class="mhint" aria-hidden="true">' + esc(hint) + '</div><label class="nomode"><input type="checkbox" id="in-nomode"> <span>' + U('noMode') + '</span></label><div class="msg"></div></div>';
+    h += field('range');
     h += '</div>';
     h += '<div id="feedback"></div>';
-    h += '<div class="actions"><button id="check">Проверить</button><button class="ghost" id="show">Показать решение</button><button class="ghost" id="next" disabled>' + (cur === TOTAL - 1 ? 'Завершить' : 'Дальше') + '</button></div>';
+    h += '<div class="actions"><button id="check">' + U('check') + '</button><button class="ghost" id="show">' + U('show') + '</button><button class="ghost" id="next" disabled>' + U(cur === TOTAL - 1 ? 'finish' : 'next') + '</button></div>';
     h += '<div id="sol"></div>';
     h += '</section>';
     stage.innerHTML = h;
@@ -821,45 +1452,38 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     fitModeHint();
     // на телефоне и планшете без автофокуса: иначе сразу выскакивает клавиатура и закрывает числа
     var first = document.getElementById('in-mean');
-    if (first && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) first.focus({ preventScroll: true });
+    if (first && !sheetView && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) first.focus({ preventScroll: true });
     if (t.solved || t.shown) { restore(t); }
   }
 
-  function field(id, label) {
-    return '<div class="field" id="f-' + id + '"><label for="in-' + id + '">' + label + '</label><input type="text" id="in-' + id + '" inputmode="decimal" autocomplete="off"><div class="msg"></div></div>';
+  // Язык сменили: те же числа, ответы и место, меняются слова и запись. was — прежний язык заданий.
+  function repaint(was) {
+    if (starting) { showStart(); return; }
+    if (finished) { paintStatic(); render(); return; }
+    var t = tasks[cur], y = window.scrollY, full = subEl.classList.contains('full'), vals = {}, no = document.getElementById('in-nomode').checked;
+    ['mean', 'median', 'mode', 'range'].forEach(function (k) { vals[k] = document.getElementById('in-' + k).value; });
+    paintStatic();
+    render();
+    document.getElementById('card').style.animation = 'none';
+    if (full) subEl.classList.add('full');
+    ['mean', 'median', 'mode', 'range'].forEach(function (k) {
+      var s = vals[k];
+      if (was !== LANG.task && s) { // введённое — в новой записи: 71,5 → 71.5; 5; 7 → 5, 7
+        var v = k === 'mode' ? L.numbers(s, t.data) : [L.number(s)];
+        if (v.length && v.every(isFinite)) s = k === 'mode' ? L.sepList(LANG.task, v) : (v[0] < 0 ? s : String(v[0]).replace('.', L.rules[LANG.task].dec));
+      }
+      document.getElementById('in-' + k).value = s;
+    });
+    document.getElementById('in-nomode').checked = no; document.getElementById('in-mode').disabled = no;
+    paintResult(t);
+    window.scrollTo(0, y);
   }
 
-  function num(s) {
-    s = String(s).replace(/\s/g, '').replace(',', '.');
-    if (s === '') return NaN;
-    return Number(s);
+  function field(id) {
+    return '<div class="field" id="f-' + id + '"><label for="in-' + id + '" lang="' + L.html(LANG.task) + '">' + L.cap(T('t.' + id)) + '</label><input type="text" id="in-' + id + '" inputmode="decimal" autocomplete="off"><div class="msg"></div></div>';
   }
-  // Разбор ответа Mode. Числа разделяют запятая, точка с запятой или пробел. Но пробел (и неразрывный) бывает и внутри
-  // числа: «2 000» — так числа показаны в задании. Пробел считается частью числа, если после него ровно три цифры.
-  // Запись двусмысленная («100 200» — это 100200 или 100 и 200?) — выбираем прочтение, все числа которого есть
-  // в самом задании; подходят оба — то, где чисел меньше (как показано в задании); не подходит ни одно — тоже его.
-  function parseModes(s, data) {
-    var have = data || [];
-    var out = [];
-    String(s).replace(/[\u00a0\u202f\u2007\u2009]/g, ' ').split(/[,;]+/).forEach(function (part) {
-      var tk = part.trim().split(/\s+/).filter(Boolean);
-      if (!tk.length) return;
-      var best = null;
-      (function walk(i, acc) {
-        if (i === tk.length) {
-          var miss = acc.filter(function (v) { return have.indexOf(v) === -1; }).length;
-          if (!best || miss < best.miss || (miss === best.miss && acc.length < best.vals.length)) best = { miss: miss, vals: acc.slice() };
-          return;
-        }
-        var j = i, txt = tk[i];
-        acc.push(Number(txt)); walk(i + 1, acc); acc.pop();
-        if (!/^\d{1,3}$/.test(txt)) return;
-        while (j + 1 < tk.length && /^\d{3}$/.test(tk[j + 1])) { j++; txt += tk[j]; acc.push(Number(txt)); walk(j + 1, acc); acc.pop(); }
-      })(0, []);
-      out = out.concat(best.vals);
-    });
-    return out;
-  }
+
+  var num = L.number, parseModes = L.numbers; // разбор ввода — в языковом блоке: точка и запятая при любом языке
 
   // Решение Максима от 24.12.2026: ответ точный (дробь конечная: в знаменателе только 2 и 5) — принимаем только точный:
   // 12,5 и «12,50», но не 12,49. Дробь бесконечная — принимаем округлённый до сотых (задание другой точности не просит).
@@ -874,16 +1498,25 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     return Math.abs(got - want) < 1e-9 * Math.max(1, Math.abs(want));
   }
 
-  function setField(id, ok, msg) {
-    var f = document.getElementById('f-' + id);
-    f.className = 'field ' + (ok ? 'ok' : 'no');
-    f.querySelector('.msg').textContent = msg;
+  // Итог проверки на экране: хранится в задании (t.res, t.note), поэтому его можно нарисовать заново на другом языке.
+  function paintResult(t) {
+    if (t.res) ['mean', 'median', 'mode', 'range'].forEach(function (k) {
+      var f = document.getElementById('f-' + k), wrap = f.classList.contains('wrap');
+      f.className = 'field ' + (t.res[k] ? 'ok' : 'no') + (wrap ? ' wrap' : '');
+      f.querySelector('.msg').textContent = Up(t.res[k] ? 'right' : 'wrong');
+    });
+    var fb = document.getElementById('feedback');
+    if (t.note === 'empty') fb.innerHTML = '<div class="banner no">' + U('enterFirst') + '</div>';
+    else if (t.solved) fb.innerHTML = '<div class="banner ok">' + U(t.firstTry ? 'allFirst' : 'allRight') + '</div>';
+    else if (t.note) fb.innerHTML = '<div class="banner no">' + U('think') + '</div><div class="solution"><p>' + U(t.note, { noMode: U('noMode') }) + '</p></div>';
+    if (t.solved) { document.getElementById('next').disabled = false; document.getElementById('check').disabled = true; }
+    return fb;
   }
 
   function check() {
     var t = tasks[cur];
     if (t.solved) return;
-    var st = t.st, allOk = true;
+    var st = t.st;
     var m = num(document.getElementById('in-mean').value);
     var d = num(document.getElementById('in-median').value);
     var r = num(document.getElementById('in-range').value);
@@ -898,63 +1531,42 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       okMode = !noMode && got.length === st.modes.length && got.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === st.modes[i]; });
     }
     if (isNaN(m) && isNaN(d) && isNaN(r) && !modeTxt && !noMode) {
-      document.getElementById('feedback').innerHTML = '<div class="banner no">Сначала введите ответы.</div>';
+      if (!t.res) t.note = 'empty';
+      document.getElementById('feedback').innerHTML = '<div class="banner no">' + U('enterFirst') + '</div>';
       return;
     }
     t.tries++;
     if (!okMean) t.err.mean++; if (!okMed) t.err.median++; if (!okMode) t.err.mode++; if (!okRange) t.err.range++;
-    setField('mean', okMean, okMean ? 'Верно' : 'Пока нет');
-    setField('median', okMed, okMed ? 'Верно' : 'Пока нет');
-    setField('mode', okMode, okMode ? 'Верно' : 'Пока нет');
-    setField('range', okRange, okRange ? 'Верно' : 'Пока нет');
-    allOk = okMean && okMed && okMode && okRange;
-
-    var fb = document.getElementById('feedback');
-    if (allOk) {
-      t.solved = true; t.firstTry = (t.tries === 1 && !t.shown);
-      fb.innerHTML = '<div class="banner ok">' + (t.firstTry ? 'Все четыре ответа верны. Отлично!' : 'Все четыре ответа верны.') + '</div>';
-      document.getElementById('next').disabled = false;
-      document.getElementById('check').disabled = true;
+    t.res = { mean: okMean, median: okMed, mode: okMode, range: okRange };
+    if (okMean && okMed && okMode && okRange) {
+      t.solved = true; t.firstTry = (t.tries === 1 && !t.shown); t.note = null;
+      paintResult(t);
       renderProgress();
     } else {
-      var hints = [];
-      if (!okMed) hints.push('Median: вы сначала расставили числа по порядку?');
-      if (!okMode) hints.push('Mode: найдите число, которое встречается чаще всех. Если все числа встречаются по одному разу, отметьте «Mode нет».');
-      if (!okMean) hints.push('Mean: проверьте сумму, затем поделите её на количество чисел.');
-      if (!okRange) hints.push('Range: наибольшее минус наименьшее.');
-      fb.innerHTML = '<div class="banner no">Над частью ответов стоит подумать ещё.</div><div class="solution"><p>' + esc(hints[0]) + '</p></div>';
-      reveal(fb, false);
+      t.note = !okMed ? 'hintMedian' : !okMode ? 'hintMode' : !okMean ? 'hintMean' : 'hintRange';
+      reveal(paintResult(t), false);
     }
   }
 
-  // Единица после числа. Есть forms — склоняем: 71 балл, 72 балла, 75 баллов, 11–14 баллов; дробное — 71,5 балла.
-  function unitFor(ctx, v) {
-    if (!ctx) return '';
-    if (!ctx.forms) return ' ' + ctx.unit;
-    v = Math.abs(Math.round(v * 100) / 100); // как показывает fmt
-    var d = v % 10, h = v % 100;
-    var i = v % 1 ? 1 : h >= 11 && h <= 14 ? 2 : d === 1 ? 0 : d >= 2 && d <= 4 ? 1 : 2;
-    return ' ' + ctx.forms[i];
-  }
-
   function solutionHtml(t) {
-    var st = t.st, n = st.n, s = st.sorted, u = function (v) { return unitFor(t.ctx, v); };
-    var h = '<div class="solution"><h3>Решение</h3>';
-    h += '<p class="step"><b>1. Расставьте числа по порядку.</b></p><div class="sorted">';
+    var st = t.st, n = st.n, s = st.sorted, R = L.rules[LANG.task];
+    var b = function (v) { return '<b>' + v + '</b>'; }, ans = function (v) { return b(t.ctx ? foreign(withUnit(t, v)) : fmt(v)); };
+    var two = function (vals) { return L.join(LANG.ui, vals.map(fmt)); };
+    var step = function (term, key, p) { return '<p class="step"><b>' + foreign(L.cap(T('t.' + term))) + (L.base(LANG.ui) === 'zh' ? '。' : '.') + '</b>' + (L.base(LANG.ui) === 'zh' ? '' : ' ') + U(key, p) + '</p>'; };
+    var h = '<div class="solution"><h3>' + U('solution') + '</h3>';
+    h += '<p class="step"><b>' + U('step1') + '</b></p><div class="sorted">';
     var mids = n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2];
     h += s.map(function (v, i) { return '<span' + (mids.indexOf(i) > -1 ? ' class="mid"' : '') + '>' + fmt(v) + '</span>'; }).join('');
     h += '</div>';
-    h += '<p class="step"><b>Mean.</b> Сумма: ' + s.map(fmt).join(' + ') + ' = ' + fmt(st.sum) + '. Если бы все ' + n + ' чисел были одинаковыми, каждое равнялось бы ' + fmt(st.sum) + ' ÷ ' + n + ' = <b>' + fmt(st.mean) + u(st.mean) + '</b>.</p>';
-    if (n % 2) h += '<p class="step"><b>Median.</b> Чисел ' + n + ', их нечётное количество, поэтому одно число стоит ровно посередине: ' + ((n + 1) / 2) + '-е по счёту. Это <b>' + fmt(st.median) + u(st.median) + '</b>. С каждой стороны от него по ' + ((n - 1) / 2) + ' чис' + (((n - 1) / 2) === 1 ? 'лу' : 'ла') + '.</p>';
-    else h += '<p class="step"><b>Median.</b> Чисел ' + n + ', их чётное количество, поэтому посередине два числа: ' + fmt(s[n / 2 - 1]) + ' и ' + fmt(s[n / 2]) + '. Одного среднего числа нет, берём точку ровно между ними: (' + fmt(s[n / 2 - 1]) + ' + ' + fmt(s[n / 2]) + ') ÷ 2 = <b>' + fmt(st.median) + u(st.median) + '</b>.</p>';
-    if (st.modes.length === 0) h += '<p class="step"><b>Mode.</b> Каждое число встречается только один раз, значит, самого популярного нет. <b>Mode нет.</b></p>';
-    else if (st.modes.length === 1) h += '<p class="step"><b>Mode.</b> Число ' + fmt(st.modes[0]) + ' встречается ' + st.maxf + ' раз' + (st.maxf < 5 ? 'а' : '') + ', чаще остальных. Mode = <b>' + fmt(st.modes[0]) + u(st.modes[0]) + '</b>.</p>';
-    else h += '<p class="step"><b>Mode.</b> Числа ' + st.modes.map(fmt).join(' и ') + ' встречаются по ' + st.maxf + ' раз' + (st.maxf < 5 ? 'а' : '') + ', и чаще них нет никого. Ничья, поэтому два значения: <b>' + st.modes.map(fmt).join(' и ') + '</b>.</p>';
-    h += '<p class="step"><b>Range.</b> Наибольшее минус наименьшее: ' + fmt(s[n - 1]) + ' − ' + fmt(s[0]) + ' = <b>' + fmt(st.range) + u(st.range) + '</b>. Это показывает, насколько числа разбросаны.</p>';
-    h += '</div>';
-    return h;
+    h += step('mean', 'solMean', { n: n, expr: s.map(fmt).join(' + ') + ' = ' + fmt(st.sum), div: fmt(st.sum) + ' ' + R.div + ' ' + n, ans: ans(st.mean) });
+    if (n % 2) h += step('median', 'solOdd', { n: n, k: L.ord(LANG.ui, (n + 1) / 2), h: (n - 1) / 2, ans: ans(st.median) });
+    else h += step('median', 'solEven', { n: n, two: two([s[n / 2 - 1], s[n / 2]]), div: '(' + fmt(s[n / 2 - 1]) + ' + ' + fmt(s[n / 2]) + ') ' + R.div + ' 2', ans: ans(st.median) });
+    if (!st.modes.length) h += step('mode', 'solNone', { noMode: b(U('noMode')) });
+    else if (st.modes.length === 1) h += step('mode', 'solOne', { n: st.maxf, v: fmt(st.modes[0]), ans: ans(st.modes[0]) });
+    else h += step('mode', 'solTwo', { n: st.maxf, two: two(st.modes), ans: b(two(st.modes)) });
+    h += step('range', 'solRange', { div: fmt(s[n - 1]) + ' − ' + fmt(s[0]), ans: ans(st.range) });
+    return h + '</div>';
   }
-  function ord(k) { return (k % 10 === 1 && k !== 11) ? 'st' : (k % 10 === 2 && k !== 12) ? 'nd' : (k % 10 === 3 && k !== 13) ? 'rd' : 'th'; }
 
   function showSolution() {
     var t = tasks[cur];
@@ -978,45 +1590,175 @@ html.sp-on, html.sp-on body { overflow: hidden; }
 
   function renderFinal() {
     var good = tasks.filter(function (t) { return t.solved && t.firstTry; }).length;
-    var M = [['mean', 'Mean'], ['median', 'Median'], ['mode', 'Mode'], ['range', 'Range']];
+    var M = ['mean', 'median', 'mode', 'range'], heads = T('t.heads').split('|'), tl = ' lang="' + L.html(LANG.task) + '"', gap = L.base(LANG.ui) === 'zh' ? '' : ' ';
     var tot = { mean: 0, median: 0, mode: 0, range: 0 }, allErr = 0, attempts = 0;
-    tasks.forEach(function (t) { attempts += t.tries; M.forEach(function (m) { tot[m[0]] += t.err[m[0]]; allErr += t.err[m[0]]; }); });
+    tasks.forEach(function (t) { attempts += t.tries; M.forEach(function (m) { tot[m] += t.err[m]; allErr += t.err[m]; }); });
     var max = Math.max(1, tot.mean, tot.median, tot.mode, tot.range);
-    var worst = M.filter(function (m) { return tot[m[0]] === Math.max(tot.mean, tot.median, tot.mode, tot.range) && allErr > 0; }).map(function (m) { return m[1]; });
+    var worst = M.filter(function (m) { return tot[m] === Math.max(tot.mean, tot.median, tot.mode, tot.range) && allErr > 0; }).map(function (m) { return foreign(L.cap(T('t.' + m))); });
 
-    var h = '<section class="card final"><span class="tag">Готово</span><div class="big">' + good + ' / ' + TOTAL + '</div><p>заданий, где все четыре ответа верны с первой попытки.</p>';
-    h += '<div class="stats"><h3>Ошибки по темам</h3><div class="bars">';
-    M.forEach(function (m) {
-      h += '<span>' + m[1] + '</span><span class="bar"><i style="width:' + Math.round(tot[m[0]] / max * 100) + '%"></i></span><b>' + tot[m[0]] + '</b>';
+    var h = '<section class="card final"><span class="tag">' + U('done') + '</span><div class="big">' + good + ' / ' + TOTAL + '</div><p>' + U('finalText') + '</p>';
+    h += '<div class="stats"><h3>' + U('byTopic') + '</h3><div class="bars">';
+    M.forEach(function (m, i) {
+      h += '<span' + tl + '>' + heads[i].replace(/\u00ad/g, '') + '</span><span class="bar"><i style="width:' + Math.round(tot[m] / max * 100) + '%"></i></span><b>' + tot[m] + '</b>';
     });
     h += '</div>';
     // Решение Максима от 24.12.2026: показанные решения учитываются; «Ошибок не было» — только если ни одно решение
     // не показано без верного ответа.
     var shownN = tasks.filter(function (t) { return t.shown; }).length;
     var shownBare = tasks.some(function (t) { return t.shown && !t.solved; });
-    h += '<p class="unit">' + 'Проверок всего: ' + attempts + ', неверных ответов: ' + allErr + '.' + (shownN ? ' Решение показано: ' + shownN + '.' : '') + (worst.length ? ' Больше всего ошибок: ' + worst.join(', ') + '.' : shownBare ? '' : ' Ошибок не было.') + '</p>';
-    h += '<h3>По заданиям</h3><div class="tablewrap"><table><thead><tr><th>#</th><th>Mean</th><th>Median</th><th>Mode</th><th>Range</th><th>Результат</th></tr></thead><tbody>';
+    var says = [U('sumChecks', { a: attempts, e: allErr })];
+    if (shownN) says.push(U('sumShown', { n: shownN }));
+    if (worst.length) says.push(U('sumWorst', { list: worst.join(gap ? ', ' : '、') })); else if (!shownBare) says.push(U('sumClean'));
+    h += '<p class="unit">' + says.join(gap) + '</p>';
+    h += '<h3>' + U('byTask') + '</h3><div class="tablewrap"><table><thead><tr><th>#</th>' + heads.map(function (x) { return '<th' + tl + '>' + x + '</th>'; }).join('') + '<th>' + U('result') + '</th></tr></thead><tbody>';
     tasks.forEach(function (t, i) {
-      var r = (t.solved && t.firstTry) ? '<span class="pill good">С первой попытки</span>' : t.solved ? '<span class="pill retry">Попыток: ' + t.tries + '</span>' : '<span class="pill shown">Показано решение</span>';
-      h += '<tr><td>' + (i + 1) + '</td><td>' + t.err.mean + '</td><td>' + t.err.median + '</td><td>' + t.err.mode + '</td><td>' + t.err.range + '</td><td>' + r + '</td></tr>';
+      var r = (t.solved && t.firstTry) ? '<span class="pill good">' + U('pillFirst') + '</span>' : t.solved ? '<span class="pill retry">' + U('pillTries', { n: t.tries }) + '</span>' : '<span class="pill shown">' + U('pillShown') + '</span>';
+      h += '<tr><td>' + (i + 1) + '</td>' + M.map(function (m) { return '<td>' + t.err[m] + '</td>'; }).join('') + '<td>' + r + '</td></tr>';
     });
     h += '</tbody></table></div></div>';
-    h += '<div class="actions"><button id="again">Тот же уровень, новые числа</button><button class="ghost" id="change">Изменить уровень или количество</button></div></section>';
+    h += '<div class="actions"><button id="again">' + U('again') + '</button><button class="ghost" id="change">' + U('change') + '</button></div></section>';
     stage.innerHTML = h;
     document.getElementById('again').onclick = function () { newSet(); window.scrollTo({ top: 0 }); };
     document.getElementById('change').onclick = function () { showStart(); window.scrollTo({ top: 0 }); };
   }
 
+  // ===================== Первый запуск, настройки, установка на экран =====================
+  var sheet = document.getElementById('sheet'), sheetView = null, sheetFrom = null;
+  function icon(name) {
+    var I = {
+      dots: '<circle cx="6" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18" cy="12" r="1.9"/>',
+      dotsv: '<circle cx="12" cy="6" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18" r="1.9"/>',
+      share: '<path class="l" d="M12 15V4M8 7.5 12 3.5l4 4M7.5 10.5H6v10h12v-10h-1.5"/>',
+      plus: '<path class="l" d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.5v7M8.500 12h7"/>',
+      gear: '<path class="l" d="M4 7h8M17.500 7H20M4 17h3M12.500 17H20"/><circle class="l" cx="14.750" cy="7" r="2.600"/><circle class="l" cx="9.750" cy="17" r="2.600"/>',
+      phone: '<rect class="l" x="6.500" y="2.500" width="11" height="19" rx="2.500"/><rect x="9" y="6" width="6" height="6" rx="1.600"/><path class="l" d="M10.500 18.500h3"/>',
+      tablet: '<rect class="l" x="3.500" y="2.500" width="17" height="19" rx="2.500"/><rect x="8.500" y="7" width="7" height="7" rx="1.800"/>',
+      computer: '<rect class="l" x="3" y="4" width="18" height="12" rx="2"/><path class="l" d="M1.500 20h21"/><rect x="9.500" y="7.500" width="5" height="5" rx="1.300"/>',
+      away: '<path class="l" d="M10 5H5v14h14v-5M13.500 4.500h6v6M19 5l-8 8"/>',
+      ok: '<path class="l" d="M4.500 12.500l5 5 10-11"/>'
+    };
+    return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + I[name] + '</svg>';
+  }
+  // Какое устройство и что ему показать. Определяем только то, что видно надёжно; iPad выдаёт себя за Mac — различаем по касанию.
+  function device(env) {
+    var ua = env.ua, r = { type: 'computer', steps: 'chrome', pre: null };
+    var ios = /iPhone|iPod/.test(ua), pad = /iPad/.test(ua) || (/Macintosh/.test(ua) && env.touch > 1), android = /Android/.test(ua);
+    if (ios || pad) { r.type = ios ? 'phone' : 'tablet'; r.steps = ios ? 'iphone' : 'ipad'; }
+    else if (android) { r.type = 'phone'; r.steps = 'android'; }
+    else if (/Macintosh/.test(ua) && !/Chrome|Firefox/.test(ua)) r.steps = 'mac';
+    else if (/Edg\//.test(ua)) r.steps = 'edge';
+    if (env.standalone) { r.steps = 'installed'; return r; }
+    // внутри другого приложения: своё имя в строке браузера, признак Android WebView или iOS без «Safari»
+    if (env.telegram || /Telegram|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|Snapchat|BytedanceWebview|musical_ly|TikTok|VKAndroidApp|GSA\/|\bLine\//i.test(ua)
+      || (android && /; wv\)/.test(ua)) || ((ios || pad) && !/Safari\//.test(ua))) { r.steps = 'inapp'; return r; }
+    if (env.prompt) { r.steps = 'prompt'; return r; }
+    if (ios || pad) { if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser/.test(ua)) r.pre = 'openSafari'; }
+    else if (android) { if (!/Chrome\//.test(ua) || /SamsungBrowser|OPR\/|EdgA|YaBrowser|Firefox/.test(ua)) r.pre = 'openChrome'; }
+    else if (r.steps === 'chrome' && (!/Chrome\//.test(ua) || /OPR\/|YaBrowser/.test(ua))) r.pre = 'openChromeEdge';
+    return r;
+  }
+  function myDevice() {
+    return device({ ua: navigator.userAgent, touch: navigator.maxTouchPoints || 0, prompt: !!window.__bip, telegram: !!(window.TelegramWebviewProxy || window.TelegramWebview),
+      standalone: !!(window.__installed || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) });
+  }
+  var STEPS = { iphone: ['ios1', 'ios2', 'ios3'], ipad: ['ipad1', 'ipad2', 'ios3'], android: ['and1', 'and2', 'and3'], chrome: ['chr1', 'chr2', 'and3'], edge: ['edg1', 'edg2', 'and3'], mac: ['mac1', 'mac2'], inapp: ['inApp1', 'inApp2'] };
+  function stepText(key) { return U(key).replace(/\[(\w+)\]/g, function (m, n) { return icon(n); }); }
+  function installHtml(d) {
+    if (d.steps === 'installed') return '<p class="inst-ok">' + icon('ok') + ' ' + U('installed') + '</p>';
+    var h = '<div class="inst-pic">' + icon(d.steps === 'inapp' ? 'away' : d.type) + '</div>';
+    if (d.steps === 'inapp') h += '<p>' + U('instInApp') + '</p>'; else h += '<p>' + U('instWhy') + '</p>';
+    if (d.steps === 'prompt') return h + '<div class="actions"><button type="button" id="doInstall">' + U('install') + '</button></div>';
+    h += '<ol class="steps">' + (d.pre ? [d.pre] : []).concat(STEPS[d.steps]).map(function (k) { return '<li><span>' + stepText(k) + '</span></li>'; }).join('') + '</ol>';
+    if (d.steps === 'inapp') h += '<div class="actions"><button type="button" class="ghost" id="copyLink">' + U('copy') + '</button></div><p class="unit">' + U('inApp3') + '</p>';
+    if (d.steps === 'mac') h += '<p class="unit">' + U('macNote') + '</p>';
+    return h;
+  }
+  function langGroup(which, title, note) {
+    return '<div class="lg" role="group" aria-label="' + U(title) + '"><h2>' + U(title) + '</h2><p class="unit">' + U(note) + '</p><div class="langs">' + L.list.map(function (l) {
+      return '<button type="button" class="lang' + (LANG[which] === l.id ? ' on' : '') + '" lang="' + l.html + '" data-w="' + which + '" data-l="' + l.id + '" aria-pressed="' + (LANG[which] === l.id) + '">' + l.name + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function drawSheet() {
+    var h = '<div class="sheet-in">', langs = langGroup('task', 'taskLang', 'taskNote') + langGroup('ui', 'uiLang', 'uiNote'), title;
+    if (sheetView === 'lang') {
+      title = 'pickLang';
+      h += '<h1>' + U(title) + '</h1>' + langs + '<div class="sheet-foot"><button type="button" id="langNext">' + U('goOn') + '</button></div>';
+    } else if (sheetView === 'install') {
+      title = 'instTitle';
+      h += '<h1>' + U(title) + '</h1>' + installHtml(myDevice()) + '<div class="sheet-foot"><button type="button" class="ghost" id="sheetClose">' + U(sheetFrom === 'settings' ? 'back' : 'later') + '</button></div>';
+    } else {
+      title = 'settings';
+      h += '<h1>' + U(title) + '</h1>' + langs;
+      h += myDevice().steps === 'installed' ? '<p class="inst-ok">' + icon('ok') + ' ' + U('installed') + '</p>' : '<button type="button" class="ghost row" id="toInstall">' + icon('phone') + ' ' + U('installRow') + '</button>';
+      h += '<p class="unit">' + U('version', { n: VERSION }) + '</p><div class="sheet-foot"><button type="button" id="sheetClose">' + U('close') + '</button></div>';
+    }
+    sheet.setAttribute('aria-label', U(title));
+    sheet.innerHTML = h + '</div>';
+    sheet.querySelectorAll('.lang').forEach(function (b) {
+      b.onclick = function () {
+        var w = b.getAttribute('data-w'), id = b.getAttribute('data-l'), y = sheet.scrollTop;
+        if (LANG[w] !== id) { var was = LANG.task; LANG.choose(w, id); repaint(was); }
+        drawSheet();
+        sheet.scrollTop = y;
+        sheet.querySelector('.lang[data-w="' + w + '"].on').focus({ preventScroll: true });
+      };
+    });
+    function on(id, fn) { var e = document.getElementById(id); if (e) e.onclick = fn; }
+    on('langNext', function () {
+      LANG.done(); // дальше сам не показывается, даже если закрыть приложение на шаге установки
+      if (myDevice().steps === 'installed') closeSheet(); else openSheet('install', 'first');
+    });
+    on('sheetClose', function () { if (sheetView === 'install' && sheetFrom === 'settings') openSheet('settings'); else closeSheet(); });
+    on('toInstall', function () { openSheet('install', 'settings'); });
+    on('doInstall', function () {
+      var p = window.__bip; if (!p) return;
+      window.__bip = null; p.prompt();
+      p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') window.__installed = true; if (sheetView) drawSheet(); });
+    });
+    on('copyLink', function () {
+      var b = this, url = location.origin + location.pathname, ok = function () { b.textContent = U('copied'); };
+      var old = function () {
+        var i = document.createElement('input'); i.value = url; sheet.appendChild(i); i.select();
+        try { if (document.execCommand('copy')) ok(); } catch (e) { /* не вышло — остаётся первый способ */ }
+        i.remove(); b.focus();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, old); else old();
+    });
+  }
+  function openSheet(view, from) {
+    sheetView = view; sheetFrom = from || null;
+    sheet.hidden = false; mainEl.inert = true; document.documentElement.classList.add('sheet-on');
+    drawSheet(); sheet.scrollTop = 0;
+    if (!document.getElementById('splash')) sheet.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    sheetView = null; sheet.hidden = true; sheet.innerHTML = ''; mainEl.inert = false; document.documentElement.classList.remove('sheet-on');
+    document.getElementById('gear').focus({ preventScroll: true });
+  }
+  document.getElementById('gear').innerHTML = icon('gear');
+  document.getElementById('gear').onclick = function () { openSheet('settings'); };
+  sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetView !== 'lang' && document.getElementById('sheetClose')) document.getElementById('sheetClose').click(); });
+  window.addEventListener('canInstall', function () { if (sheetView && sheetView !== 'lang') drawSheet(); });
+
   showStart();
+  if (LANG.first) openSheet('lang');
 
   // ---------- что приложение сообщает обновлению (до блока «обновление в фоне», после первого экрана) ----------
   // Занято: идёт заставка или ученик решает задания (серия начата и не закончена) — тогда не обновляемся.
   window.appBusy = function () {
     var sp = window.__splash;
     if (sp && !sp.gone) return true;
+    if (sheetView) return true; // открыт выбор языков, настройки или установка
     return !starting && !!tasks && !finished;
   };
-  window.__app = { parseModes: parseModes, ansOk: ansOk, score: function (v) { return fmt(v) + unitFor(CONTEXTS.score[0], v); }, sample: function (lv, i) { return buildTask(LEVELS[lv].plan[i]); }, plan: function (lv) { return LEVELS[lv].plan; } }; // для проверок (tools/polish-test.js)
+  window.__app = { // для проверок (tools/*-test.js)
+    parseModes: parseModes, number: num, ansOk: ansOk, device: device, money: MONEY,
+    score: function (v) { return L.count(LANG.task, v, T('t.points')); },
+    sample: function (lv, i) { return buildTask(LEVELS[lv].plan[i]); }, plan: function (lv) { return LEVELS[lv].plan; },
+    get tasks() { return tasks; }, get cur() { return cur; }, solution: solutionHtml, story: function (t) { return T(storyKey(t)); },
+    setLang: function (ui, task) { var was = LANG.task; LANG.ui = ui; LANG.task = task; LANG.mark(); repaint(was); if (sheetView) drawSheet(); },
+    goTo: function (i) { cur = i; finished = false; render(); }, sheet: openSheet, closeSheet: closeSheet, installHtml: installHtml
+  };
 
   // Свой экран: выбранные уровень и количество; открывается стартовый экран с ними.
   window.appScreen = {
@@ -1047,9 +1789,6 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   };
   let updNew = '';    // метка скачанной версии, которая ждёт включения
   let updReg = null;
-  // человеку показываем целое число, метка BUILD — только для обновления
-  const verEl = document.getElementById('ver');
-  if (verEl) verEl.textContent = (document.querySelector('meta[name="app-version"]') || {}).content || '—';
 
   function isBusy() {
     const a = document.activeElement;
