@@ -1,4 +1,4 @@
-// Версия 6: «Ответы в баллах.» и склонение слова «балл» в решении. На версии 5 падает, на версии 6 проходит.
+// Версия 6: «Ответы в баллах.» и склонение слова «балл» в решении (русские задания).
 // Запуск: node tools/score-test.js [папка с index.html]   (по умолчанию — корень репозитория; нужен Playwright)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -13,7 +13,7 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage();
   await page.goto(PAGE);
-  await page.evaluate(() => window.__splash.finish());
+  await page.evaluate(() => { window.__splash.finish(); window.__app.closeSheet(); window.__app.setLang('ru', 'ru'); }); // с версии 7 слова зависят от языка заданий
   await page.waitForTimeout(900);
   for (const [lv, no, name] of [['medium', 10, 'средний №10'], ['hard', 8, 'сложный №8']]) {
     // проходим серии, как ученик, и собираем подпись и решение нужного задания

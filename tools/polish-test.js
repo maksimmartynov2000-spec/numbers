@@ -1,11 +1,11 @@
-// Проверки полировки версии 4: на версии 3 они падают, на версии 4 проходят.
+// Проверки полировки версии 4 (обновлены для версии 7: языки, другие цены).
 // Запуск: node tools/polish-test.js [папка с index.html]   (по умолчанию — корень репозитория; нужен Playwright)
 //   E1 — Mode с пробелами внутри числа («2 000», неразрывный пробел), два коротких числа через пробел — два mode;
 //   1 — компактная шапка во время серии, полный текст подписи — касанием;  2 — прокрутка к решению и подсказке,
 //   но не поверх листания ученика;  3 — автофокус только на компьютере;  4 — итоговая таблица влезает;
 //   5 — подсказка в поле Mode видна целиком;  6 — зоны касания не меньше 44 px.
 //   Решения Максима от 24.12.2026: E2 — итог учитывает показанные решения; E3 — «мин» вместо «min»;
-//   E4 — пример ввода как числа в задании и по валюте; E5 — правдоподобные цены, ответы целые, количество чисел прежнее;
+//   E4 — пример ввода по валюте (цены — E5 — с версии 7 проверяет tools/lang-test.js);
 //   E6 — точный ответ принимается только точным, бесконечная дробь — до сотых.
 const { chromium } = require('playwright');
 const http = require('http');
@@ -30,8 +30,10 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const URL = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
-  const phone = (w, h, more) => browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block', ...more });
-  const desk = (more) => browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block', ...more });
+  // проверки писались для русского интерфейса и английских терминов: открываем как у прежнего ученика (есть данные версий до 7)
+  const legacy = async (p) => { const c = await p; await c.addInitScript(() => { if (!localStorage.getItem('mmmr-splash')) localStorage.setItem('mmmr-splash', '0'); }); return c; };
+  const phone = (w, h, more) => legacy(browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block', ...more }));
+  const desk = (more) => legacy(browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block', ...more }));
   const open = async (ctx, q = '') => {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => { console.log('  ✗ ошибка JS: ' + e.message); fails++; });
@@ -48,44 +50,25 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
     await p.evaluate((n) => { for (let i = 0; i < n; i++) { document.querySelector('#show').click(); document.querySelector('#next').click(); } }, n);
     await p.waitForTimeout(400);
   };
-  // ответ mode из решения: значения — как их показывает приложение
-  const modesShown = (p) => p.$$eval('.solution .step', (els) => {
-    const t = els.map((e) => e.textContent).find((x) => x.startsWith('Mode')) || '';
-    const m = t.match(/Mode = ([^.]+?)( Rp| ₽| мин| min| баллов)?\.$/) || t.match(/два значения: (.+?)\.$/);
-    return m ? m[1].split(' и ').map((s) => s.trim()) : [];
-  });
+  const modes = (p) => p.evaluate(() => window.__app.tasks[window.__app.cur].st.modes);
   const modeVerdict = async (p, text) => {
     await p.fill('#in-mode', text); await p.click('#check'); await p.waitForTimeout(120);
     return p.$eval('#f-mode .msg', (e) => e.textContent);
   };
 
-  console.log('E1. Mode с пробелами внутри числа:');
+  // Версия 7: рупий больше нет, ответы меньше 1000 — разбор «2 000» проверяем функцией, а в приложении — разные разделители.
+  console.log('E1. Разбор Mode:');
   {
     const ctx = await desk(), p = await open(ctx);
-    await start(p, 'easy', '10'); await skip(p, 5); // 6-е задание лёгкого уровня — цены в Rp, один mode
-    await p.click('#show');
-    const [m] = await modesShown(p); // например «2 000» (с неразрывным пробелом)
-    const plain = m.replace(/[\s\u00a0\u202f]/g, ''), spaced = m.replace(/[\u00a0\u202f]/g, ' ');
-    ok(await modeVerdict(p, spaced) === 'Верно', `«${spaced}» засчитывается`);
-    ok(await modeVerdict(p, m) === 'Верно', `«${spaced}» с неразрывным пробелом, как в задании, засчитывается`);
-    ok(await modeVerdict(p, plain) === 'Верно', `«${plain}» засчитывается`);
-    await ctx.close();
-  }
-  {
-    const ctx = await desk(), p = await open(ctx);
-    await start(p, 'hard', '10'); await skip(p, 9); // 10-е задание сложного уровня — Rp, два mode
-    await p.click('#show');
-    const ms = await modesShown(p), sp = ms.map((m) => m.replace(/[\u00a0\u202f]/g, ' ')), pl = ms.map((m) => m.replace(/[\s\u00a0\u202f]/g, ''));
-    for (const t of [sp.join(' '), sp.join(', '), pl.join(' '), ms.join(' ')]) ok(await modeVerdict(p, t) === 'Верно', `два mode «${t.replace(/[\u00a0\u202f]/g, '⍽')}» засчитываются`);
-    ok(await modeVerdict(p, sp[0]) === 'Пока нет', `только один из двух («${sp[0]}») — не засчитывается`);
-    await ctx.close();
-  }
-  {
-    const ctx = await desk(), p = await open(ctx);
-    await start(p, 'medium', '10'); await skip(p, 5); // 6-е задание среднего уровня — два mode, числа 1–15
-    await p.click('#show');
-    const ms = await modesShown(p);
-    ok(await modeVerdict(p, ms.join(' ')) === 'Верно', `два коротких числа через пробел «${ms.join(' ')}» — два mode`);
+    const got = await p.evaluate(() => {
+      const f = window.__app.parseModes, two = [2000, 3000, 500];
+      return ['2 000 3 000', '2 000, 3 000', '2000 3000', '2\u00a0000 3\u00a0000', '2\u202f000; 3\u202f000'].map((s) => f(s, two)).concat([f('2 000', [2000, 3]), f('2\u00a0000', [2000])]);
+    });
+    ok(JSON.stringify(got) === JSON.stringify([[2000, 3000], [2000, 3000], [2000, 3000], [2000, 3000], [2000, 3000], [2000], [2000]]), 'пробел внутри числа, в том числе неразрывный: ' + JSON.stringify(got));
+    await start(p, 'hard', '10'); await skip(p, 9); // 10-е задание сложного уровня — деньги, два mode
+    const m = await modes(p);
+    for (const t of [m.join(' '), m.join(', '), m.join('; '), m.join('；'), m.join('、'), m.join(' и '), m.join(' and '), m.join('\u00a0')]) ok(await modeVerdict(p, t) === 'Верно', `два mode «${t.replace(/\u00a0/g, '⍽')}» засчитываются`);
+    ok(await modeVerdict(p, String(m[0])) === 'Пока нет', `только один из двух («${m[0]}») — не засчитывается`);
     await ctx.close();
   }
   {
@@ -234,75 +217,30 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
     await ctx.close();
   }
 
-  console.log('E3. «мин», а не «min»:');
-  {
-    const ctx = await desk(); let seen = 0, bad = 0;
-    for (let k = 0; k < 14 && seen < 2; k++) {
-      const p = await open(ctx);
-      await start(p, 'medium', '10'); await skip(p, 8); // 9-е задание среднего уровня — минуты
-      const ctxText = await p.$eval('.ctx', (e) => e.textContent);
-      if (/Пловец/.test(ctxText)) {
-        seen++;
-        const unit = await p.$eval('#card .unit', (e) => e.textContent);
-        await p.click('#show');
-        const sol = await p.$eval('#sol', (e) => e.textContent);
-        if (/\bmin\b/.test(unit + sol) || !/мин/.test(unit)) bad++;
-      }
-      await p.close();
-    }
-    ok(seen > 0 && bad === 0, `задача про пловца: в подписи и решении «мин» (встретилась ${seen} раз)`);
-    await ctx.close();
-  }
-
-  const money = async (p) => p.evaluate(() => {
-    const out = [];
-    if (!window.__app || !window.__app.sample) return null;
-    ['easy', 'medium', 'hard'].forEach((lv) => window.__app.plan(lv).forEach((pl, i) => {
-      if (pl.ctx !== 'rp' && pl.ctx !== 'rub') return;
-      for (let k = 0; k < 300; k++) { const t = window.__app.sample(lv, i); out.push({ lv, i, n: pl.n, ctx: pl.ctx, text: t.ctx.text, ex: t.ctx.ex, data: t.data, st: t.st }); }
-    }));
-    return out;
-  });
-
-  console.log('E4. Пример ввода:');
+  console.log('E3, E4. Единицы и пример ввода:');
   {
     const ctx = await desk(), p = await open(ctx);
-    let ok4 = true, why = '';
-    for (const [lv, n, cnt] of [['easy', 5, '10'], ['easy', 8, '10'], ['medium', 6, '10'], ['medium', 7, '10'], ['hard', 3, '10'], ['hard', 5, '10']]) {
-      const q = await open(ctx);
-      await start(q, lv, cnt); await skip(q, n);
-      const unit = await q.$eval('#card .unit', (e) => e.textContent);
-      const nums = await q.$$eval('.num', (els) => els.map((e) => e.textContent));
-      const vals = nums.map((s) => Number(s.replace(/[\s\u00a0\u202f]/g, '')));
-      const m = unit.match(/Пример: (.+)$/);
-      const exTxt = m ? m[1] : '', ex = Number(exTxt.replace(/[\s\u00a0\u202f]/g, ''));
-      const sameLook = ex >= 1000 ? /^\d{1,3}[\u00a0\u202f ]\d{3}$/.test(exTxt) && nums.every((s) => /[\u00a0\u202f ]/.test(s)) : /^\d+$/.test(exTxt);
-      const near = ex >= Math.min(...vals) / 2 && ex <= Math.max(...vals) * 2;
-      if (!sameLook || !near) { ok4 = false; why += ` ${lv} №${n + 1}: «${exTxt}» при числах ${nums.join(', ')};`; }
-      await q.close();
-    }
-    ok(ok4, 'пример записан так же, как числа в задании, и подходит к этим ценам' + why);
-    await ctx.close();
-  }
-
-  console.log('E5. Цены и ответы:');
-  {
-    const ctx = await desk(), p = await open(ctx);
-    const all = await money(p);
-    if (!all) ok(false, 'нет __app.sample — проверить цены нельзя');
-    else {
-      const wrong = [];
-      const v3n = { easy: [5, 5, 5, 6, 5, 6, 7, 6, 6, 7], medium: [5, 5, 7, 6, 7, 8, 6, 7, 8, 9], hard: [8, 9, 8, 9, 10, 8, 10, 9, 10, 10] };
-      for (const s of all) {
-        const range = s.ctx === 'rp' ? [20000, 60000, 5000] : /тетрад/.test(s.text) ? [20, 90, 10] : [140, 280, 20];
-        if (s.data.some((v) => v < range[0] || v > range[1] || (v - range[0]) % range[2])) wrong.push(`${s.lv} №${s.i + 1}: числа ${s.data.join(', ')}`);
-        if (!Number.isInteger(s.st.mean) || !Number.isInteger(s.st.median)) wrong.push(`${s.lv} №${s.i + 1}: ответ не целый (${s.st.mean}, ${s.st.median})`);
-        if (s.data.length !== v3n[s.lv][s.i]) wrong.push(`${s.lv} №${s.i + 1}: чисел ${s.data.length} вместо ${v3n[s.lv][s.i]}`);
-      }
-      ok(wrong.length === 0, `Rp 20 000–60 000 (шаг 5 000), тетрадь 20–90 ₽, обед 140–280 ₽; mean и median целые; чисел столько же, сколько в версии 3 (${all.length} наборов)` + (wrong.length ? ' — ' + wrong.slice(0, 3).join('; ') : ''));
-      const kinds = await p.evaluate(() => ['easy', 'medium', 'hard'].map((lv) => window.__app.plan(lv).map((pl, i) => { const t = window.__app.sample(lv, i); return [pl.kind, t.st.modes.length]; })));
-      ok(kinds.flat().every(([k, m]) => (k === 'uni' ? m === 1 : k === 'none' ? m === 0 : m === 2)), 'вид mode в каждой задаче прежний (один / нет / два)');
-    }
+    const r = await p.evaluate(() => {
+      const A = window.__app, bad = [], unit = () => document.querySelector('#card .unit').textContent;
+      window.__app.setLang('ru', 'ru');
+      for (let k = 0; k < 30; k++) ['easy', 'medium', 'hard'].forEach((lv) => {
+        document.querySelector(`.choice[data-v="${lv}"]`).click(); document.querySelector('.choice[data-v="10"]').click(); document.querySelector('#go').click();
+        A.tasks.forEach((t, i) => {
+          if (!t.ctx) return;
+          A.goTo(i); document.querySelector('#show').click();
+          const all = unit() + document.querySelector('#sol').textContent;
+          if (/\bmin\b/.test(all)) bad.push('min: ' + all.slice(0, 60));
+          if (t.ctx.kind === 'min' && !/мин/.test(all)) bad.push('нет «мин»');
+          if (t.ctx.kind === 'money') {
+            const ex = Number((unit().match(/Пример: (.+)$/) || [])[1]), s = t.st.sorted;
+            if (!(ex >= s[0] / 2 && ex <= s[s.length - 1] * 2)) bad.push('пример ' + ex + ' при ' + s);
+          }
+        });
+        A.goTo(9); document.querySelector('#next').disabled = false; document.querySelector('#next').click(); document.querySelector('#change').click();
+      });
+      return bad;
+    });
+    ok(!r.length, 'русские задания: «мин», а не «min»; пример ввода подходит к ценам' + (r.length ? ' — ' + r.slice(0, 3).join('; ') : ''));
     await ctx.close();
   }
 
@@ -324,21 +262,6 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
     ok(await p.$eval('#f-mean .msg', (e) => e.textContent) === 'Пока нет', `Mean ${c(exact)}: ввод ${c(Math.round((exact + 0.01) * 100) / 100)} не засчитывается`);
     await p.fill('#in-mean', c(exact) + (Number.isInteger(exact) ? ',00' : '0')); await p.click('#check'); await p.waitForTimeout(100);
     ok(await p.$eval('#f-mean .msg', (e) => e.textContent) === 'Верно', `Mean ${c(exact)}: ввод с лишними нулями засчитывается`);
-    await ctx.close();
-  }
-
-  console.log('E1 с новыми ценами:');
-  {
-    const ctx = await desk(), p = await open(ctx);
-    const all = await money(p);
-    const two = all ? all.filter((s) => s.ctx === 'rp' && s.st.modes.length === 2).slice(0, 50) : [];
-    const res = two.length ? await p.evaluate((sets) => sets.every((s) => {
-      const f = (v) => v.toLocaleString('ru-RU');
-      const want = JSON.stringify(s.st.modes);
-      return [s.st.modes.map(f).join(' '), s.st.modes.map(f).join(', '), s.st.modes.join(' '), s.st.modes.map((v) => f(v).replace(/\s/g, ' ')).join(' ')]
-        .every((txt) => JSON.stringify(window.__app.parseModes(txt, s.data).sort((a, b) => a - b)) === want);
-    }), two) : false;
-    ok(res, `два mode в рупиях разбираются при любой записи (${two.length} наборов)`);
     await ctx.close();
   }
 
