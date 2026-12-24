@@ -43,7 +43,11 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
   const start = async (p, level, count) => {
     await p.click(`.choice[data-v="${level}"]`); await p.click(`.choice[data-v="${count}"]`); await p.click('#go'); await p.waitForTimeout(350);
   };
-  const skip = async (p, n) => { for (let i = 0; i < n; i++) { await p.click('#show'); await p.click('#next'); await p.waitForTimeout(80); } };
+  // долистать до нужного задания — сразу, без ожидания анимаций; сами проверки нажимают кнопки по-настоящему
+  const skip = async (p, n) => {
+    await p.evaluate((n) => { for (let i = 0; i < n; i++) { document.querySelector('#show').click(); document.querySelector('#next').click(); } }, n);
+    await p.waitForTimeout(400);
+  };
   // ответ mode из решения: значения — как их показывает приложение
   const modesShown = (p) => p.$$eval('.solution .step', (els) => {
     const t = els.map((e) => e.textContent).find((x) => x.startsWith('Mode')) || '';
