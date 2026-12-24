@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·2d3ad406">
-<meta name="app-version" content="4">
+<meta name="app-build" content="2026-12-24·26520452">
+<meta name="app-version" content="5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -616,7 +616,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   var CONTEXTS = {
     rp: [
       { text: 'Ученики сравнили цену одной порции наси горенг в разных кафе на Бали.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
-      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
+      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 5000, money: true, ex: 25000, what: 'Суммы' },
       { text: 'Турист посмотрел цену одного кофе в разных кафе в Чангу.', unit: 'Rp', scale: 5000, money: true, ex: 25000 }
     ],
     rub: [
@@ -791,7 +791,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     var h = '<section class="card" id="card">';
     h += '<span class="tag">Задание ' + (cur + 1) + ' из ' + TOTAL + ' · ' + esc(t.p.tag) + '</span>';
     if (t.ctx) {
-      h += '<p class="ctx">' + esc(t.ctx.text) + (t.ctx.money ? ' Цены в ' + esc(t.ctx.unit) + ':' : '') + '</p>';
+      h += '<p class="ctx">' + esc(t.ctx.text) + (t.ctx.money ? ' ' + (t.ctx.what || 'Цены') + ' в ' + esc(t.ctx.unit) + ':' : '') + '</p>';
     } else {
       h += '<h2>Найдите mean, median, mode и range</h2>';
     }
