@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·6ddc526b">
+<meta name="app-build" content="2026-12-24·2d3ad406">
 <meta name="app-version" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -571,10 +571,10 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { n: 5, lo: 3,  hi: 15, kind: 'uni',  half: false, tag: 'Разминка' },
       { n: 6, lo: 2,  hi: 15, kind: 'uni',  half: true,  tag: 'Чётное количество чисел' },
       { n: 5, lo: 3,  hi: 15, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
-      { n: 6, lo: 2,  hi: 10, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
+      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
       { n: 7, lo: 1,  hi: 15, kind: 'uni',  half: false, tag: 'Больше чисел' },
       { n: 6, lo: 3,  hi: 20, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 6, lo: 20, hi: 60, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
+      { n: 6, lo: 2,  hi: 9,  kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
       { n: 7, lo: 10, hi: 40, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'min' }
     ] },
     medium: { label: 'Средний', note: '5–9 чисел, чётное количество, особые случаи mode, сюжетные задачи', plan: [
@@ -584,8 +584,8 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { n: 6, lo: 2,  hi: 18, kind: 'uni',  half: true,  tag: 'Чётное количество чисел' },
       { n: 7, lo: 5,  hi: 30, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
       { n: 8, lo: 1,  hi: 15, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 6, lo: 3,  hi: 15, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
-      { n: 7, lo: 20, hi: 90, kind: 'none', half: false, tag: 'Сюжетная задача', ctx: 'rub' },
+      { n: 6, lo: 4,  hi: 12, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'rp' },
+      { n: 7, lo: 2,  hi: 9,  kind: 'none', half: false, tag: 'Сюжетная задача', ctx: 'rub' },
       { n: 8, lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'min' },
       { n: 9, lo: 55, hi: 98, kind: 'bi',   half: false, tag: 'Вызов', ctx: 'score' }
     ] },
@@ -593,13 +593,13 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { n: 8,  lo: 10, hi: 60, kind: 'uni',  half: true,  tag: 'Большой набор' },
       { n: 9,  lo: 1,  hi: 30, kind: 'none', half: false, tag: 'Ни одно число не повторяется' },
       { n: 8,  lo: 5,  hi: 40, kind: 'bi',   half: true,  tag: 'Два mode' },
-      { n: 9,  lo: 3,  hi: 25, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'rp' },
+      { n: 9,  lo: 4,  hi: 12, kind: 'uni',  half: false, tag: 'Сюжетная задача', ctx: 'rp' },
       { n: 10, lo: 20, hi: 99, kind: 'uni',  half: true,  tag: 'Десять чисел' },
-      { n: 8,  lo: 20, hi: 99, kind: 'bi',   half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
+      { n: 8,  lo: 2,  hi: 9,  kind: 'bi',   half: true,  tag: 'Сюжетная задача', ctx: 'rub' },
       { n: 10, lo: 10, hi: 80, kind: 'none', half: true,  tag: 'Нет mode, десять чисел' },
       { n: 9,  lo: 40, hi: 99, kind: 'bi',   half: false, tag: 'Сюжетная задача', ctx: 'score' },
       { n: 10, lo: 10, hi: 90, kind: 'uni',  half: true,  tag: 'Сюжетная задача', ctx: 'min' },
-      { n: 10, lo: 5,  hi: 40, kind: 'bi',   half: true,  tag: 'Вызов', ctx: 'rp' }
+      { n: 10, lo: 4,  hi: 12, kind: 'bi',   half: true,  tag: 'Вызов', ctx: 'rp' }
     ] }
   };
 
@@ -610,19 +610,22 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     return out;
   }
 
+  // Цена в задаче = основа × scale + add (основа — числа из плана выше). Решение Максима от 24.12.2026: цены правдоподобные,
+  // шаг круглый, ответы — как раньше, целые. Rp: 4–12 × 5 000 = 20 000–60 000; тетрадь: 2–9 × 10 = 20–90 ₽;
+  // обед: 100 + 2–9 × 20 = 140–280 ₽. ex — пример ввода, записан так же, как числа в задании.
   var CONTEXTS = {
     rp: [
-      { text: 'Ученики сравнили цену одной порции наси горенг в разных кафе на Бали.', unit: 'Rp', scale: 1000, money: true },
-      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 1000, money: true },
-      { text: 'Турист посмотрел цену одного кофе в разных кафе в Чангу.', unit: 'Rp', scale: 1000, money: true }
+      { text: 'Ученики сравнили цену одной порции наси горенг в разных кафе на Бали.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
+      { text: 'Ученики рассказали, сколько карманных денег они получают за неделю.', unit: 'Rp', scale: 5000, money: true, ex: 25000 },
+      { text: 'Турист посмотрел цену одного кофе в разных кафе в Чангу.', unit: 'Rp', scale: 5000, money: true, ex: 25000 }
     ],
     rub: [
-      { text: 'Лена сравнила цену тетради в разных магазинах.', unit: '₽', scale: 10, money: true },
-      { text: 'Школьники сравнили цену обеда в разных столовых.', unit: '₽', scale: 10, money: true }
+      { text: 'Лена сравнила цену тетради в разных магазинах.', unit: '₽', scale: 10, money: true, ex: 50 },
+      { text: 'Школьники сравнили цену обеда в разных столовых.', unit: '₽', scale: 20, add: 100, money: true, ex: 200 }
     ],
     min: [
       { text: 'Ученица записывала, сколько минут она делала домашнее задание каждый день.', unit: 'мин', scale: 1, money: false },
-      { text: 'Пловец записывал, сколько минут он тренировался каждый день.', unit: 'min', scale: 1, money: false }
+      { text: 'Пловец записывал, сколько минут он тренировался каждый день.', unit: 'мин', scale: 1, money: false }
     ],
     score: [
       { text: 'Класс написал тест по математике. Вот баллы (из 100).', unit: 'баллов', scale: 1, money: false }
@@ -673,7 +676,8 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     var base = genSet(p);
     var ctx = p.ctx ? pick(CONTEXTS[p.ctx]) : null;
     var scale = ctx ? ctx.scale : 1;
-    var data = base.map(function (v) { return v * scale; });
+    var add = ctx && ctx.add || 0;
+    var data = base.map(function (v) { return v * scale + add; });
     return { p: p, ctx: ctx, data: data, st: stats(data), tries: 0, err: { mean: 0, median: 0, mode: 0, range: 0 }, solved: false, firstTry: false, shown: false, checked: null };
   }
 
@@ -776,7 +780,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
 
   function unitLabel(t) {
     if (!t.ctx) return '';
-    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: 15000' : 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
+    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: ' + fmt(t.ctx.ex) : 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
   }
 
   function render() {
@@ -857,7 +861,18 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     return out;
   }
 
-  function close(a, b) { return Math.abs(a - b) < 0.011; }
+  // Решение Максима от 24.12.2026: ответ точный (дробь конечная: в знаменателе только 2 и 5) — принимаем только точный:
+  // 12,5 и «12,50», но не 12,49. Дробь бесконечная — принимаем округлённый до сотых (задание другой точности не просит).
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a || 1; }
+  function ansOk(got, num, den) {
+    if (isNaN(got)) return false;
+    var d = den / gcd(num, den);
+    while (d % 2 === 0) d /= 2;
+    while (d % 5 === 0) d /= 5;
+    var want = num / den;
+    if (d !== 1) want = Math.round(want * 100) / 100;
+    return Math.abs(got - want) < 1e-9 * Math.max(1, Math.abs(want));
+  }
 
   function setField(id, ok, msg) {
     var f = document.getElementById('f-' + id);
@@ -875,7 +890,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     var noMode = document.getElementById('in-nomode').checked;
     var modeTxt = document.getElementById('in-mode').value;
 
-    var okMean = close(m, st.mean), okMed = close(d, st.median), okRange = close(r, st.range);
+    var okMean = ansOk(m, st.sum, st.n), okMed = ansOk(d, st.median * 2, 2), okRange = ansOk(r, st.range, 1);
     var okMode;
     if (st.modes.length === 0) okMode = noMode;
     else {
@@ -965,7 +980,11 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       h += '<span>' + m[1] + '</span><span class="bar"><i style="width:' + Math.round(tot[m[0]] / max * 100) + '%"></i></span><b>' + tot[m[0]] + '</b>';
     });
     h += '</div>';
-    h += '<p class="unit">' + 'Проверок всего: ' + attempts + ', неверных ответов: ' + allErr + '.' + (worst.length ? ' Больше всего ошибок: ' + worst.join(', ') + '.' : ' Ошибок не было.') + '</p>';
+    // Решение Максима от 24.12.2026: показанные решения учитываются; «Ошибок не было» — только если ни одно решение
+    // не показано без верного ответа.
+    var shownN = tasks.filter(function (t) { return t.shown; }).length;
+    var shownBare = tasks.some(function (t) { return t.shown && !t.solved; });
+    h += '<p class="unit">' + 'Проверок всего: ' + attempts + ', неверных ответов: ' + allErr + '.' + (shownN ? ' Решение показано: ' + shownN + '.' : '') + (worst.length ? ' Больше всего ошибок: ' + worst.join(', ') + '.' : shownBare ? '' : ' Ошибок не было.') + '</p>';
     h += '<h3>По заданиям</h3><div class="tablewrap"><table><thead><tr><th>#</th><th>Mean</th><th>Median</th><th>Mode</th><th>Range</th><th>Результат</th></tr></thead><tbody>';
     tasks.forEach(function (t, i) {
       var r = (t.solved && t.firstTry) ? '<span class="pill good">С первой попытки</span>' : t.solved ? '<span class="pill retry">Попыток: ' + t.tries + '</span>' : '<span class="pill shown">Показано решение</span>';
@@ -987,7 +1006,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     if (sp && !sp.gone) return true;
     return !starting && !!tasks && !finished;
   };
-  window.__app = { parseModes: parseModes }; // для проверок (tools/polish-test.js)
+  window.__app = { parseModes: parseModes, ansOk: ansOk, sample: function (lv, i) { return buildTask(LEVELS[lv].plan[i]); }, plan: function (lv) { return LEVELS[lv].plan; } }; // для проверок (tools/polish-test.js)
 
   // Свой экран: выбранные уровень и количество; открывается стартовый экран с ними.
   window.appScreen = {
