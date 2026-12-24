@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·26520452">
-<meta name="app-version" content="5">
+<meta name="app-build" content="2026-12-24·f3772d79">
+<meta name="app-version" content="6">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -628,7 +628,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
       { text: 'Пловец записывал, сколько минут он тренировался каждый день.', unit: 'мин', scale: 1, money: false }
     ],
     score: [
-      { text: 'Класс написал тест по математике. Вот баллы (из 100).', unit: 'баллов', scale: 1, money: false }
+      { text: 'Класс написал тест по математике. Вот баллы (из 100).', unit: 'баллов', forms: ['балл', 'балла', 'баллов'], ask: 'Ответы в баллах.', scale: 1, money: false }
     ]
   };
 
@@ -780,7 +780,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
 
   function unitLabel(t) {
     if (!t.ctx) return '';
-    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: ' + fmt(t.ctx.ex) : 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
+    return t.ctx.money ? 'Вводите только число, без ' + esc(t.ctx.unit) + '. Пример: ' + fmt(t.ctx.ex) : t.ctx.ask || 'Ответы в единицах: ' + esc(t.ctx.unit) + '.';
   }
 
   function render() {
@@ -927,20 +927,30 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     }
   }
 
+  // Единица после числа. Есть forms — склоняем: 71 балл, 72 балла, 75 баллов, 11–14 баллов; дробное — 71,5 балла.
+  function unitFor(ctx, v) {
+    if (!ctx) return '';
+    if (!ctx.forms) return ' ' + ctx.unit;
+    v = Math.abs(Math.round(v * 100) / 100); // как показывает fmt
+    var d = v % 10, h = v % 100;
+    var i = v % 1 ? 1 : h >= 11 && h <= 14 ? 2 : d === 1 ? 0 : d >= 2 && d <= 4 ? 1 : 2;
+    return ' ' + ctx.forms[i];
+  }
+
   function solutionHtml(t) {
-    var st = t.st, n = st.n, s = st.sorted, u = t.ctx ? ' ' + t.ctx.unit : '';
+    var st = t.st, n = st.n, s = st.sorted, u = function (v) { return unitFor(t.ctx, v); };
     var h = '<div class="solution"><h3>Решение</h3>';
     h += '<p class="step"><b>1. Расставьте числа по порядку.</b></p><div class="sorted">';
     var mids = n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2];
     h += s.map(function (v, i) { return '<span' + (mids.indexOf(i) > -1 ? ' class="mid"' : '') + '>' + fmt(v) + '</span>'; }).join('');
     h += '</div>';
-    h += '<p class="step"><b>Mean.</b> Сумма: ' + s.map(fmt).join(' + ') + ' = ' + fmt(st.sum) + '. Если бы все ' + n + ' чисел были одинаковыми, каждое равнялось бы ' + fmt(st.sum) + ' ÷ ' + n + ' = <b>' + fmt(st.mean) + u + '</b>.</p>';
-    if (n % 2) h += '<p class="step"><b>Median.</b> Чисел ' + n + ', их нечётное количество, поэтому одно число стоит ровно посередине: ' + ((n + 1) / 2) + '-е по счёту. Это <b>' + fmt(st.median) + u + '</b>. С каждой стороны от него по ' + ((n - 1) / 2) + ' чис' + (((n - 1) / 2) === 1 ? 'лу' : 'ла') + '.</p>';
-    else h += '<p class="step"><b>Median.</b> Чисел ' + n + ', их чётное количество, поэтому посередине два числа: ' + fmt(s[n / 2 - 1]) + ' и ' + fmt(s[n / 2]) + '. Одного среднего числа нет, берём точку ровно между ними: (' + fmt(s[n / 2 - 1]) + ' + ' + fmt(s[n / 2]) + ') ÷ 2 = <b>' + fmt(st.median) + u + '</b>.</p>';
+    h += '<p class="step"><b>Mean.</b> Сумма: ' + s.map(fmt).join(' + ') + ' = ' + fmt(st.sum) + '. Если бы все ' + n + ' чисел были одинаковыми, каждое равнялось бы ' + fmt(st.sum) + ' ÷ ' + n + ' = <b>' + fmt(st.mean) + u(st.mean) + '</b>.</p>';
+    if (n % 2) h += '<p class="step"><b>Median.</b> Чисел ' + n + ', их нечётное количество, поэтому одно число стоит ровно посередине: ' + ((n + 1) / 2) + '-е по счёту. Это <b>' + fmt(st.median) + u(st.median) + '</b>. С каждой стороны от него по ' + ((n - 1) / 2) + ' чис' + (((n - 1) / 2) === 1 ? 'лу' : 'ла') + '.</p>';
+    else h += '<p class="step"><b>Median.</b> Чисел ' + n + ', их чётное количество, поэтому посередине два числа: ' + fmt(s[n / 2 - 1]) + ' и ' + fmt(s[n / 2]) + '. Одного среднего числа нет, берём точку ровно между ними: (' + fmt(s[n / 2 - 1]) + ' + ' + fmt(s[n / 2]) + ') ÷ 2 = <b>' + fmt(st.median) + u(st.median) + '</b>.</p>';
     if (st.modes.length === 0) h += '<p class="step"><b>Mode.</b> Каждое число встречается только один раз, значит, самого популярного нет. <b>Mode нет.</b></p>';
-    else if (st.modes.length === 1) h += '<p class="step"><b>Mode.</b> Число ' + fmt(st.modes[0]) + ' встречается ' + st.maxf + ' раз' + (st.maxf < 5 ? 'а' : '') + ', чаще остальных. Mode = <b>' + fmt(st.modes[0]) + u + '</b>.</p>';
+    else if (st.modes.length === 1) h += '<p class="step"><b>Mode.</b> Число ' + fmt(st.modes[0]) + ' встречается ' + st.maxf + ' раз' + (st.maxf < 5 ? 'а' : '') + ', чаще остальных. Mode = <b>' + fmt(st.modes[0]) + u(st.modes[0]) + '</b>.</p>';
     else h += '<p class="step"><b>Mode.</b> Числа ' + st.modes.map(fmt).join(' и ') + ' встречаются по ' + st.maxf + ' раз' + (st.maxf < 5 ? 'а' : '') + ', и чаще них нет никого. Ничья, поэтому два значения: <b>' + st.modes.map(fmt).join(' и ') + '</b>.</p>';
-    h += '<p class="step"><b>Range.</b> Наибольшее минус наименьшее: ' + fmt(s[n - 1]) + ' − ' + fmt(s[0]) + ' = <b>' + fmt(st.range) + u + '</b>. Это показывает, насколько числа разбросаны.</p>';
+    h += '<p class="step"><b>Range.</b> Наибольшее минус наименьшее: ' + fmt(s[n - 1]) + ' − ' + fmt(s[0]) + ' = <b>' + fmt(st.range) + u(st.range) + '</b>. Это показывает, насколько числа разбросаны.</p>';
     h += '</div>';
     return h;
   }
@@ -1006,7 +1016,7 @@ html.sp-on, html.sp-on body { overflow: hidden; }
     if (sp && !sp.gone) return true;
     return !starting && !!tasks && !finished;
   };
-  window.__app = { parseModes: parseModes, ansOk: ansOk, sample: function (lv, i) { return buildTask(LEVELS[lv].plan[i]); }, plan: function (lv) { return LEVELS[lv].plan; } }; // для проверок (tools/polish-test.js)
+  window.__app = { parseModes: parseModes, ansOk: ansOk, score: function (v) { return fmt(v) + unitFor(CONTEXTS.score[0], v); }, sample: function (lv, i) { return buildTask(LEVELS[lv].plan[i]); }, plan: function (lv) { return LEVELS[lv].plan; } }; // для проверок (tools/polish-test.js)
 
   // Свой экран: выбранные уровень и количество; открывается стартовый экран с ними.
   window.appScreen = {
