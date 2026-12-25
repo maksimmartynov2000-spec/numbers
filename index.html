@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-25·b4dbe942">
+<meta name="app-build" content="2026-12-25·65daff8d">
 <meta name="app-version" content="9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -97,6 +97,7 @@ main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; display: flex;
 h1 { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.1; margin: 0; text-wrap: balance; }
 h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; text-wrap: balance; }
 .sub { color: var(--muted); margin: 6px 0 0; }
+.sub .brief { display: none; }
 
 details.remind { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
 details.remind summary { cursor: pointer; font-weight: 700; padding: 10px 0; margin: -10px 0; } /* зона касания 48 px, вид прежний */
@@ -185,6 +186,7 @@ th { color: var(--muted); font-weight: 700; }
   main.run h1 { font-size: 24px; flex: none; }
   main.run .sub { margin: 0; min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   main.run .sub.full { white-space: normal; }
+  main.run .sub:not(.full) .brief { display: inline; } main.run .sub:not(.full) .long { display: none; } /* число заданий видно по кружкам */
   main.run .progress { gap: 4px; }
 }
 /* Итоговая таблица на узком экране: одна сетка, столбцы по ширине подписей, результат — строкой под числами.
@@ -203,10 +205,11 @@ footer.ver { text-align: center; font-size: 15px; color: var(--muted); margin-to
 @media (prefers-reduced-motion: no-preference) { .card { animation: rise .25s ease-out; } @keyframes rise { from { opacity: .0; transform: translateY(6px); } to { opacity: 1; transform: none; } } }
 /* ---------- Языки, настройки, установка на экран ---------- */
 main > header { position: relative; }
-.gear { position: absolute; right: -8px; top: -4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
+.tools { position: absolute; right: -8px; top: -4px; display: flex; gap: 2px; }
+.gear { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
 .pic, .ic { width: 24px; height: 24px; fill: currentColor; flex: none; }
 .pic .l, .ic .l { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 600px) { main.run .gear { position: static; flex: none; order: 3; margin: -10px -8px -10px -8px; align-self: center; } }
+@media (max-width: 600px) { main.run .tools { position: static; flex: none; order: 3; margin: -10px -8px -10px -8px; align-self: center; } }
 html.sheet-on, html.sheet-on body { overflow: hidden; }
 .sheet { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; outline: none; overscroll-behavior: contain;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -245,10 +248,9 @@ h2, .banner, .choice, .tag, .steps li > span { overflow-wrap: anywhere; }
 .hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -12px 0 8px; }
 /* ---------- Кнопки, окна и вход из общих блоков (разметка — Fractions, вид — здешний) ---------- */
 main:not(.run) > header h1 { padding-right: 88px; }
-.gear.me { right: 38px; }
 .gear[hidden] { display: none; }
 main.entering { max-width: 560px; padding-bottom: 0; gap: 0; }
-main.entering > header > :not(.gear), main.entering > details, main.entering > .progress, main.entering > footer { display: none; }
+main.entering > header > :not(.tools), main.entering > details, main.entering > .progress, main.entering > footer { display: none; }
 .start { display: flex; flex-direction: column; gap: 20px; min-height: calc(100vh - 24px); min-height: calc(100dvh - 24px); }
 .start > p, .start .card > p { margin: 0; }
 .start h1 { font-size: 30px; padding-right: 44px; }
@@ -365,8 +367,10 @@ html.sp-on, html.sp-on body { overflow: hidden; }
   <header>
     <h1 lang="en">Averages</h1>
     <p class="sub" id="sub"></p>
-    <button type="button" class="gear me" id="tMe" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="l" cx="12" cy="8.5" r="4"/><path class="l" d="M4.500 20.500c1.200-3.800 4-5.600 7.500-5.600s6.300 1.800 7.500 5.600"/></svg></button>
-    <button type="button" class="gear" id="tSet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M4 7h8M17.500 7H20M4 17h3M12.500 17H20"/><circle class="l" cx="14.750" cy="7" r="2.600"/><circle class="l" cx="9.750" cy="17" r="2.600"/></svg></button>
+    <div class="tools">
+      <button type="button" class="gear" id="tSet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M4 7h8M17.500 7H20M4 17h3M12.500 17H20"/><circle class="l" cx="14.750" cy="7" r="2.600"/><circle class="l" cx="9.750" cy="17" r="2.600"/></svg></button>
+      <button type="button" class="gear" id="tMe" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="l" cx="12" cy="8.5" r="4"/><path class="l" d="M4.500 20.500c1.200-3.800 4-5.600 7.500-5.600s6.300 1.800 7.500 5.600"/></svg></button>
+    </div>
   </header>
 
   <details class="remind">
@@ -3393,7 +3397,7 @@ document.addEventListener('input', (e) => { entryInput(e.target); sheetInput(e.t
       base = base.map(function (v) { return v * r.scale + add; });
       ctx = { kind: 'money', group: p.ctx, i: i, scale: r.scale, add: add, ex: 5 * r.scale + add };
     } else if (p.ctx) ctx = { kind: p.ctx, key: p.ctx === 'min' ? pick(['t.homework', 't.swim']) : 't.test' };
-    return { p: p, ctx: ctx, data: base, st: stats(base), tries: 0, err: { mean: 0, median: 0, mode: 0, range: 0 }, at: 0, saved: false, solved: false, firstTry: false, shown: false, res: null, note: null };
+    return { p: p, ctx: ctx, data: base, st: stats(base), tries: 0, err: { mean: 0, median: 0, mode: 0, range: 0 }, at: 0, saved: false, first: {}, solved: false, firstTry: false, shown: false, res: null, note: null };
   }
 
   // ---------- фразы ----------
@@ -3437,7 +3441,7 @@ document.addEventListener('input', (e) => { entryInput(e.target); sheetInput(e.t
   var subEl = document.getElementById('sub');
   var mainEl = document.querySelector('main');
 
-  // Во время серии шапка компактная (только на узком экране, стилями): подпись в одну строку, полный текст — касанием.
+  // Во время серии шапка компактная (только на узком экране, стилями): вместо подписи — только уровень, полный текст — касанием.
   function setRun(on) {
     mainEl.classList.toggle('run', on);
     subEl.classList.remove('full');
@@ -3488,7 +3492,8 @@ document.addEventListener('input', (e) => { entryInput(e.target); sheetInput(e.t
     }).join('');
     progress.setAttribute('aria-label', Up('progress'));
     document.getElementById('verLine').textContent = Up('version', { n: VERSION });
-    subEl.textContent = starting ? Up('subStart') : Up('subRun', { n: TOTAL, level: Up(settings.level) });
+    if (starting) subEl.textContent = Up('subStart');
+    else subEl.innerHTML = '<span class="brief">' + esc(Up(settings.level)) + '</span><span class="long">' + esc(Up('subRun', { n: TOTAL, level: Up(settings.level) })) + '</span>';
   }
 
   function newSet() {
@@ -3662,12 +3667,12 @@ document.addEventListener('input', (e) => { entryInput(e.target); sheetInput(e.t
   }
 
   // Набор решён или показано решение: по ответу в каждую из четырёх тем уровня, один раз.
-  // Верный — если в этой величине ни одна проверка не была ошибочной и решение до этого не показывали.
+  // Величины считаются отдельно, по первому введённому и проверенному ответу (t.first). Не проверена до показа решения — ошибка.
   function saveSet(t) {
     if (t.saved) return;
     t.saved = true;
     var right = {};
-    MEASURES.forEach(function (m) { right[m] = t.solved && !t.shown && !t.err[m]; });
+    MEASURES.forEach(function (m) { right[m] = t.first[m] === true; });
     recordSet(me(), settings.level, right, (Date.now() - t.at) / 1000);
   }
 
@@ -3696,6 +3701,11 @@ document.addEventListener('input', (e) => { entryInput(e.target); sheetInput(e.t
     t.tries++;
     if (!okMean) t.err.mean++; if (!okMed) t.err.median++; if (!okMode) t.err.mode++; if (!okRange) t.err.range++;
     t.res = { mean: okMean, median: okMed, mode: okMode, range: okRange };
+    // только для прогресса: первая попытка в каждой величине; пустое поле — не попытка
+    MEASURES.forEach(function (m) {
+      var tried = document.getElementById('in-' + m).value.trim() !== '' || (m === 'mode' && noMode);
+      if (tried && t.first[m] === undefined) t.first[m] = t.res[m];
+    });
     if (okMean && okMed && okMode && okRange) {
       t.solved = true; t.firstTry = (t.tries === 1 && !t.shown); t.note = null;
       saveSet(t);

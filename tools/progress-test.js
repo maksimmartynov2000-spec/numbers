@@ -91,12 +91,31 @@ const server = http.createServer((q, r) => {
     await D.solve(1, { wrong: 'mean', stay: true });
     await p.click('#show'); await p.evaluate(() => { document.querySelector('#check').disabled = false; document.querySelector('#check').click(); });
     ok(await st(1) === '4,2,0,false', 'решил, потом посмотрел решение, проверил ещё раз — набор засчитан один раз');
-    const n0 = (await D.me()).n; await p.click('#next'); await p.fill('#in-mean', '1'); await p.click('#check'); await D.home();
+    // по одной величине: пустые поля — не попытка (проверяем отдельным профилем, чтобы не сбить счёт выше)
+    const one = await p.evaluate(() => {
+      const $ = (s) => document.querySelector(s), A = __app, was = DB.cur, out = {}, q = addProfile('Ещё проба');
+      const set = (m, bad) => { const s = A.tasks[A.cur].st; if (m !== 'mode') $('#in-' + m).value = s[m] + (bad ? 1 : 0); else if (bad) $('#in-mode').value = '9999'; else if (s.modes.length) $('#in-mode').value = s.modes.join('; '); else $('#in-nomode').click(); };
+      const run = (name, steps) => { q.topics = {}; for (const x of steps) { if (x === 'show') $('#show').click(); else { for (const y of x) set(y.replace('!', ''), y.endsWith('!')); $('#check').click(); } } out[name] = [1, 2, 3, 4].map((id) => (q.topics[id] ? q.topics[id].ok + '/' + q.topics[id].n : '-')).join(' '); out[name + ' итог'] = A.tasks[A.cur].firstTry; };
+      const fresh = () => { go({ view: null }); $('#go').click(); };
+      fresh(); run('по одной верно', [['mean'], ['median'], ['mode'], ['range']]);
+      fresh(); run('ошибка и исправил', [['mean'], ['median!'], ['median'], ['mode', 'range']]);
+      fresh(); run('верно, испортил, исправил', [['mean'], ['mean!'], ['mean', 'median', 'mode', 'range']]);
+      fresh(); run('две верно и решение', [['mean', 'mode'], ['range!'], 'show']);
+      fresh(); run('не решил', [['mean']]);
+      go({ view: null }); delete DB.profiles[q.id]; DB.cur = was; saveDb(); $('#go').click(); return out;
+    });
+    ok(one['по одной верно'] === '1/1 1/1 1/1 1/1' && one['по одной верно итог'] === false, 'вводил по одной величине — все четыре верны; «с первой попытки» в итоге серии — по-прежнему нет');
+    ok(one['ошибка и исправил'] === '1/1 0/1 1/1 1/1' && one['верно, испортил, исправил'] === '1/1 1/1 1/1 1/1', 'считается первый проверенный ответ каждой величины');
+    ok(one['две верно и решение'] === '1/1 0/1 1/1 0/1', 'показал решение — проверенные верно остаются, ошибка и непроверенное — неверно');
+    ok(one['не решил'] === '- - - -', 'проверил одну и ушёл — не считается');
+    ok(await p.$eval('#sub', (e) => e.innerText.trim()) === 'Лёгкий' && await p.$eval('#sub', (e) => e.scrollWidth <= e.clientWidth), 'в шапке серии на телефоне — только уровень, не обрезан');
+    const n0 = (await D.me()).n; await p.fill('#in-mean', '1'); await p.click('#check'); await D.home();
     ok((await D.me()).n === n0, 'бросил посреди — не считается');
     await p.click('.choice[data-v="hard"]'); await p.click('.choice[data-v="10"]'); await D.solve(6);
     ok(await st(9) === '6,6,6,false', 'шесть подряд — ещё не освоено'); await D.solve(1);
     ok(await all([9, 10, 11, 12]) === '7,7,7,true 7,7,7,true 7,7,7,true 7,7,7,true' && (await D.me()).m === 4, 'седьмой подряд — освоено');
     await D.solve(1, { wrong: 'range' }); await D.home();
+    ok(await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#tSet').right <= r('#tMe').left && r('#tMe').right <= innerWidth; }), 'вверху «Настройки», правее человек');
     const mk = await p.$$eval('#lv .choice', (b) => b.map((x) => [...x.querySelectorAll('.mk')].map((m) => m.querySelectorAll('.on').length + (m.classList.contains('done') ? '✓' : '')).join(' ')));
     ok(mk.join(' | ') === '0 1 1 1 | 0 0 0 0 | 7✓ 7✓ 7✓ 7✓', 'отметки на главном: ' + mk.join(' | ') + ' (освоенное не пропадает)');
     const r = await p.evaluate(() => __app.report()), t = await D.me();
