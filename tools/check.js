@@ -48,7 +48,8 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   fs.mkdirSync(WORK, { recursive: true });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch();
+  // сервер прогресса в проверках недоступен: вымышленные коды из saves.json к настоящему не уходят
+  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.workers.dev 127.0.0.1:9'] });
 
   console.log('Файлы:');
   const repo = execFileSync('git', ['-c', 'core.quotePath=false', 'ls-files', '-co', '--exclude-standard', '-z'], { cwd: ROOT, encoding: 'utf8' })

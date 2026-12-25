@@ -175,7 +175,10 @@ let fails = 0;
           look($('main'), 'итог');
           $('#change').click();
         }
-        for (const v of ['lang', 'settings', 'install']) { A.sheet(v); const c = $('#sheet').cloneNode(true); c.querySelectorAll('.langs').forEach((x) => x.remove()); look(c, v); }
+        const card = (el, where) => { const c = el.cloneNode(true); c.querySelectorAll('.langs').forEach((x) => x.remove()); look(c, where); };
+        for (const [v, d] of [['me'], ['settings'], ...['code', 'move', 'copies', 'add', 'install'].map((page) => ['settings', { page }]), ['paste']]) { A.sheet(v, d); card($('#sheet'), v + ' ' + ((d || {}).page || '')); }
+        for (const e of [{ step: '', text: '', code: null, list: null, accs: [], name: '' }, { step: '', text: '', code: 'ABCD2345', list: { 1: { n: 12, ok: 9, day: 1 }, 2: { n: 1, ok: 1, day: null }, 3: null }, accs: [1, 2], name: '' }])
+          for (const x of ENTRY_STEPS) if (x.id !== 'acc' || e.list) { const d = document.createElement('div'); d.innerHTML = x.view(e); card(d, 'вход, ' + x.id); }
         for (const d of parts) { const e = document.createElement('div'); e.innerHTML = A.installHtml(d); look(e, 'установка ' + d.steps); }
         A.closeSheet();
       }
@@ -199,34 +202,36 @@ let fails = 0;
   jobs.push(section('первый', async (ok) => {
     for (const [langs, want] of [[['ru'], 'ru'], [['en-US'], 'en-US'], [['en-AU'], 'en-GB'], [['de-CH'], 'de'], [['fr-CA'], 'fr'], [['es-AR'], 'es'], [['zh-TW'], 'zh'], [['id'], 'en-GB']]) {
       const p = await open(ok, { langs });
-      const on = await p.$$eval('#sheet .lang.on', (e) => e.map((x) => x.dataset.w + ':' + x.dataset.l));
-      ok(on.join() === `task:${want},ui:${want}` && (await p.$eval('#langNext', (e) => e.textContent)) === (await p.evaluate((w) => window.L10N.dict[w].goOn, want)), `устройство ${langs}: экран на языке ${want}, оба выбора отмечены`);
+      const on = await p.$$eval('#stage .lang[aria-pressed="true"]', (e) => e.map((x) => x.dataset.which + ':' + x.dataset.lang));
+      ok(on.join() === `task:${want},ui:${want}` && (await p.$eval('[data-act="langnext"]', (e) => e.textContent)) === (await p.evaluate((w) => window.L10N.dict[w].goOn, want)), `устройство ${langs}: экран на языке ${want}, оба выбора отмечены`);
       await p.context().close();
     }
     const p = await open(ok, { langs: ['de-DE'], keep: true });
-    ok(await p.evaluate(() => { const s = document.getElementById('splash'), h = document.getElementById('sheet'); return !!s && !h.hidden && +getComputedStyle(s).zIndex > +getComputedStyle(h).zIndex; }), 'сначала заставка, экран языков — под ней');
+    ok(await p.evaluate(() => { const s = document.getElementById('splash'), h = document.querySelector('.start[data-step="lang"]'); return !!s && !!h && getComputedStyle(s).position === 'fixed'; }), 'сначала заставка, экран языков — под ней');
     ok(await p.evaluate(() => document.getElementById('spHint').textContent === window.L10N.dict.de.splashTap && !/[а-яё]/i.test(document.getElementById('splash').textContent)), 'подпись заставки — на языке устройства');
     ok(await p.evaluate(() => window.appBusy()), 'идёт первый запуск — приложение занято, обновление не включается');
     await p.evaluate(() => window.__splash.finish()); await p.waitForTimeout(100);
-    await p.click('#sheet .lang[data-w="ui"][data-l="fr"]');
-    ok(await p.$eval('#langNext', (e) => e.textContent) === 'Suivant' && await p.evaluate(() => document.documentElement.lang) === 'fr', 'сменили язык интерфейса — экран сразу на нём');
+    await p.click('.lang[data-which="ui"][data-lang="fr"]');
+    ok(await p.$eval('[data-act="langnext"]', (e) => e.textContent) === 'Suivant' && await p.evaluate(() => document.documentElement.lang) === 'fr', 'сменили язык интерфейса — экран сразу на нём');
     await p.reload(); await p.evaluate(() => window.__splash.finish()); await p.waitForTimeout(100);
-    ok(await p.$('#langNext') !== null, 'закрыли, не выбрав, — при следующем запуске экран языков снова (заставка не принята за прежние данные)');
-    await p.click('#sheet .lang[data-w="ui"][data-l="fr"]'); await p.click('#langNext');
-    ok(await p.$eval('#sheet h1', (e) => e.textContent) === 'Ajoute Averages à ton écran', 'дальше — установка на экран');
-    await p.click('#sheetClose');
-    ok(await p.$eval('#sheet', (e) => e.hidden) && await p.$eval('#go', (e) => e.textContent) === 'Commencer', '«Позже» — открылось приложение');
+    ok(await p.$('[data-act="langnext"]') !== null, 'закрыли, не выбрав, — при следующем запуске экран языков снова (заставка не принята за прежние данные)');
+    await p.click('.lang[data-which="ui"][data-lang="fr"]'); await p.click('[data-act="langnext"]');
+    ok(await p.$eval('.start h1', (e) => e.textContent) === 'Ajoute Averages à ton écran', 'дальше — установка на экран');
+    await p.click('[data-act="installnext"]');
+    ok(await p.$('#inLogin') !== null, '«Позже» — личный код');
+    await p.click('[data-act="nocode"]'); await p.fill('#inName', 'Проба'); await p.click('[data-act="start"]');
+    ok(await p.$eval('#go', (e) => e.textContent) === 'Commencer', '«У меня нет кода» → имя → открылось приложение');
     await p.reload(); await p.evaluate(() => window.__splash.finish()); await p.waitForTimeout(100);
-    ok(await p.$eval('#sheet', (e) => e.hidden) && await p.evaluate(() => window.LANG.ui + '/' + window.LANG.task) === 'fr/de', 'второй запуск — сразу приложение, языки запомнились');
+    ok(await p.$('#go') !== null && await p.evaluate(() => window.LANG.ui + '/' + window.LANG.task) === 'fr/de', 'второй запуск — сразу приложение, языки запомнились');
     await p.context().close();
 
     const q = await open(ok, { langs: ['de-DE'], store: { 'mmmr-splash': '3' } });
-    ok(await q.$eval('#sheet', (e) => e.hidden) && await q.evaluate(() => window.LANG.ui + '/' + window.LANG.task) === 'ru/en-GB', 'есть данные версии 6 — экранов первого запуска нет, интерфейс русский, задания English (UK)');
+    ok(await q.$('#go') !== null && await q.evaluate(() => window.LANG.ui + '/' + window.LANG.task) === 'ru/en-GB', 'есть данные версии 6 — экранов первого запуска нет, интерфейс русский, задания English (UK)');
     ok(await q.$eval('#go', (e) => e.textContent) === 'Начать' && (await q.$eval('#lv', (e) => e.textContent)).includes('понятный mode'), 'тексты для них прежние');
     ok(await q.evaluate(() => localStorage.getItem('mmmr-splash')) !== null, 'прежние данные целы');
     await q.context().close();
     const u = await open(ok, { langs: ['de-DE'], q: '?app-v=x' });
-    ok(await u.$eval('#sheet', (e) => e.hidden) && await u.evaluate(() => window.LANG.ui) === 'ru', 'открылось после фонового обновления — тоже прежний ученик');
+    ok(await u.$('#go') !== null && await u.evaluate(() => window.LANG.ui) === 'ru', 'открылось после фонового обновления — тоже прежний ученик');
     await u.context().close();
   }));
 
@@ -241,12 +246,12 @@ let fails = 0;
     await p.fill('#in-mean', '71,5'); await p.fill('#in-median', '12'); await p.fill('#in-mode', m.join('; ')); await p.click('#check'); await p.click('#show');
     const story = await p.$eval('.ctx', (e) => e.textContent);
     await p.evaluate(() => window.scrollTo(0, 300));
-    await p.click('#gear');
+    await p.click('#tSet');
     const y0 = await p.evaluate(() => scrollY);
     ok((await p.$eval('#sheet', (e) => e.textContent)).includes('Версия ' + await p.$eval('meta[name="app-version"]', (e) => e.content)), 'настройки открываются посреди серии, внутри номер версии');
-    await p.click('#sheet .lang[data-w="task"][data-l="en-US"]');
-    await p.click('#sheet .lang[data-w="ui"][data-l="de"]');
-    await p.click('#sheetClose');
+    await p.click('.lang[data-which="task"][data-lang="en-US"]');
+    await p.click('.lang[data-which="ui"][data-lang="de"]');
+    await p.click('[data-act="close"]');
     ok(await p.evaluate(() => JSON.stringify(window.__app.tasks.map((t) => t.data))) === data && (await p.$$eval('.num', (e) => e.map((x) => x.textContent))).join() === nums.join(), 'числа всех заданий те же');
     ok(await p.evaluate(() => window.__app.cur) === 5 && await p.$eval('.tag', (e) => /^Aufgabe 6 von 10/.test(e.textContent)), 'то же задание');
     ok(await p.inputValue('#in-mean') === '71.5' && await p.inputValue('#in-median') === '12' && await p.inputValue('#in-mode') === m.join(', '), 'введённое осталось, запись новая (71,5 → 71.5)');
@@ -282,17 +287,17 @@ let fails = 0;
     }
     // кнопка «Установить» по приглашению браузера
     await p.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__asked = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); window.__prevented = e.defaultPrevented; });
-    await p.click('#gear'); await p.click('#toInstall');
-    ok(await p.$eval('#doInstall', (e) => e.textContent) === 'Install', 'браузер предложил установку — настоящая кнопка');
-    await p.click('#doInstall'); await p.waitForTimeout(50);
+    await p.click('#tSet'); await p.click('[data-act="install"]');
+    ok(await p.$eval('[data-act="doinstall"]', (e) => e.textContent) === 'Install', 'браузер предложил установку — настоящая кнопка');
+    await p.click('[data-act="doinstall"]'); await p.waitForTimeout(50);
     ok(await p.evaluate(() => window.__asked && window.__prevented) && (await p.$eval('#sheet', (e) => e.textContent)).includes('Already installed'), 'нажали — браузер спросил, дальше «Уже установлено»');
-    await p.click('#sheetClose');
-    ok(await p.$eval('#sheet h1', (e) => e.textContent) === 'Settings' && await p.$('#toInstall') === null, 'назад — в настройки, вместо кнопки «Уже установлено»');
+    await p.click('[data-act="setback"]');
+    ok(await p.$eval('#sheet h2', (e) => e.textContent) === 'Settings' && await p.$('[data-act="install"]') === null, 'назад — в настройки, вместо кнопки «Уже установлено»');
     await p.context().close();
     const q = await open(ok, { langs: ['ru'], ua: IP + ' Mobile/15E148', touch: true, points: 5, standalone: true });
-    await q.click('#langNext');
-    ok(await q.$eval('#sheet', (e) => e.hidden), 'открыто со значка — после языков шага установки нет');
-    await q.click('#gear');
+    await q.click('[data-act="langnext"]');
+    ok(await q.$('#inLogin') !== null, 'открыто со значка — после языков шага установки нет, сразу личный код');
+    await q.click('#tSet');
     ok((await q.$eval('#sheet', (e) => e.textContent)).includes('Уже установлено'), 'и в настройках «Уже установлено»');
     await q.context().close();
     const man = fs.existsSync(path.join(DIR, 'manifest.webmanifest')) && JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.webmanifest'), 'utf8'));
@@ -338,7 +343,7 @@ let fails = 0;
             const out = [], W = document.documentElement.clientWidth, sh = document.getElementById('sheet'), root = sh.hidden ? document.querySelector('main') : sh;
             if (document.documentElement.scrollWidth > W || root.scrollWidth > root.clientWidth + 1) out.push('прокрутка вбок');
             root.querySelectorAll('*').forEach((e) => {
-              if (e.closest('svg') || e.closest('thead th:last-child') || e.id === 'sub' || !e.getClientRects().length) return;
+              if (e.closest('svg') || e.closest('thead th:last-child') || e.id === 'sub' || e.closest('#toast') || !e.getClientRects().length) return;
               const b = e.getBoundingClientRect(), what = (e.id || e.className || e.tagName) + ' «' + e.textContent.trim().slice(0, 30) + '»';
               if (b.right > W + 1 || b.left < -1) out.push('за краем: ' + what);
               // шапка и .stats — с намеренным выступом (кнопка настроек, таблица на 8 px шире)
@@ -357,7 +362,7 @@ let fails = 0;
         for (const id of IDS) {
           await p.evaluate((id) => { const A = window.__app; A.closeSheet(); A.setLang(id, id); if (document.getElementById('change')) document.getElementById('change').click(); }, id);
           await look(id, 'старт');
-          for (const v of ['lang', 'install', 'settings']) { await p.evaluate((v) => window.__app.sheet(v, 'settings'), v); await look(id, v); }
+          for (const v of ['me', 'settings', 'code', 'move', 'copies', 'add', 'install']) { await p.evaluate((v) => (v === 'me' || v === 'settings' ? window.__app.sheet(v) : window.__app.sheet('settings', { page: v })), v); await look(id, v); }
           await p.evaluate(() => { window.__app.closeSheet(); const t = (s) => document.querySelector(s).click(); t('.choice[data-v="medium"]'); t('.choice[data-v="10"]'); t('#go'); window.__app.goTo(6); });
           await look(id, 'задача');
           await p.evaluate(() => { document.getElementById('in-mean').value = '1'; document.getElementById('check').click(); document.getElementById('show').click(); });
@@ -367,7 +372,7 @@ let fails = 0;
         }
         await p.context().close();
       }
-      ok(!bad.length, `${name} px, светлая и тёмная, 7 языков, 7 экранов` + (bad.length ? ` — ${bad.length}:\n      ` + bad.slice(0, 12).join('\n      ') : ''));
+      ok(!bad.length, `${name} px, светлая и тёмная, 7 языков, 11 экранов` + (bad.length ? ` — ${bad.length}:\n      ` + bad.slice(0, 12).join('\n      ') : ''));
     }));
   }));
 

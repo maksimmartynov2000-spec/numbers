@@ -11,6 +11,7 @@ const PRICES = { ru: 'Цены в рублях:', 'en-GB': 'Prices in £:', 'en-
 
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage();
+  await page.addInitScript(() => localStorage.setItem('mmmr-splash', '1')); // как у прежнего ученика: без входа
   await page.goto(PAGE);
   await page.evaluate(() => { window.__splash.finish(); window.__app.closeSheet(); });
   let fails = 0;
