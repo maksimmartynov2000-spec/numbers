@@ -12,6 +12,7 @@ const ok = (c, what) => { console.log((c ? '  ✓ ' : '  ✗ ') + what); if (!c)
 
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage();
+  await page.addInitScript(() => localStorage.setItem('mmmr-splash', '1')); // как у прежнего ученика: без входа
   await page.goto(PAGE);
   await page.evaluate(() => { window.__splash.finish(); window.__app.closeSheet(); window.__app.setLang('ru', 'ru'); }); // с версии 7 слова зависят от языка заданий
   await page.waitForTimeout(900);
